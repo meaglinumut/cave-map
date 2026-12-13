@@ -222,4 +222,18 @@ Katalog
 Yaklaşık 36,586006° K, 32,078343° D
 Ölçüm başlangıcının 8,58 m güneydoğusunda. Konum çizimden elde edilmiştir.</title><circle cx="751.13" cy="756.496" r="1.8" fill="#fff" stroke="#a43816" stroke-width=".27"/><use href="#mark15" transform="translate(751.13 756.496) rotate(-125.48) scale(0.123)" /></g></g>
 <g id="refLabels" pointer-events="none" fill="#172c35" font-size="1.6" font-weight="bold" stroke="#fff" stroke-width=".48" paint-order="stroke" font-family="Arial,sans-serif">
-<text x="743.7" y="749.7" text-anchor="end">İstasyon 0</text><text x="753.75" y="757.1">Ağız simgesi</text></g></svg>
+<text x="743.7" y="749.7" text-anchor="end">İstasyon 0</text><text x="753.75" y="757.1">Ağız simgesi</text></g><g id="darkRecord"><g transform="translate(66.02 116.38)"><title>Ovaliptila alanya • Karanlık zon
+
+Aydın ve Şen (2020), türü eski planda girişten 1.700–1.800 m içeride de kaydetti. Karanlık zonun tamamında 12 birey bildirildi.
+
+Yazarlar, henüz keşfedilmemiş ikinci bir giriş veya dış ortamla bağlantılı küçük çatlaklar olabileceğini tartışıyor. Buraya ışık ulaşıyorsa bu kesim alacakaranlık zonu özelliği taşıyabilir. Böyle bir açıklık doğrulanmadı.
+
+Kesikli çember, güncel plan üzerinde önerilen yaklaşık eşleşmeyi gösterir. Yayında bu kesime ait kesin koordinat verilmemiştir.</title>
+<ellipse rx="8.15" ry="7.15" fill="#b32070" fill-opacity=".09" stroke="#a00958" stroke-width="2.25" vector-effect="non-scaling-stroke" stroke-dasharray="6 4"/>
+<path d="M5.8 -5 L14 -13" fill="none" stroke="#a00958" stroke-width="1.6" vector-effect="non-scaling-stroke"/>
+<g transform="translate(14 -13)"><g id="darkIcon">
+<circle r="10.5" fill="#a00958" stroke="white" stroke-width="2"/>
+<text font-family="Georgia,serif" font-weight="bold" x="0" y="5" font-size="16" text-anchor="middle" fill="white">i</text>
+<rect x="-15" y="-15" width="30" height="30" fill="transparent"/>
+<text id="darkLabel" x="15" y="5" fill="#87004c" stroke="white" stroke-width="3" paint-order="stroke" font-size="15" font-style="italic" font-weight="bold" font-family="Arial,sans-serif">Ovaliptila alanya</text>
+</g></g></g></g></svg>

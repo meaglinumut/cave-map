@@ -66,6 +66,14 @@ svg .target{pointer-events:visiblePainted;cursor:pointer}
 .closeup #refLabels{visibility:visible}
 .surface-feature path.target:hover{stroke-width:3;fill-opacity:.28}
 #map-wrapper svg .surface-feature .pin{stroke:#fff}
+#darkLabel{display:none}
+.showSpecies #darkLabel{display:inline}
+#darkRecord .target:hover circle{stroke:white;fill:#74003b}
+#darkRecord .target:hover ellipse{fill-opacity:.19}
+#info:has(#sourceDark:not([hidden])){max-height:54dvh;font:15px/1.4 Arial,sans-serif}
+#info:has(#sourceDark:not([hidden])) #record{font-size:15px}
+#sourceDark{margin-top:10px;font-size:13px;line-height:1.45}
+#sourceDark a{color:#003366}
 </style>
 </head>
 <body>
@@ -135,21 +143,23 @@ svg .target{pointer-events:visiblePainted;cursor:pointer}
 <label><input type="checkbox" data-layer="sondaj">Kökten kazı yeri</label>
 <small><i style="background:#ab393b"></i>Nekropol <i style="background:#b86b0b"></i>Tören <i style="background:#007762"></i>Yaşam<br>Sektörler şematiktir. Katalog için sektöre tıklayın.</small>
 </details>
-<details><summary>Biyoloji</summary>
+<details id="biology"><summary>Biyoloji</summary>
 <label><input type="checkbox" data-layer="BAT_istasyon"><i style="background:#693aa2"></i>BAT istasyonları</label>
-<label><input type="checkbox" data-layer="Ovaliptila_BAT"><i style="background:#b32070"></i><em>Ovaliptila alanya</em></label>
+<label><input type="checkbox" data-layer="Ovaliptila_BAT"><i style="background:#b32070"></i><em>O. alanya</em> · BAT</label>
+<div class="land"><label><input type="checkbox" checked data-layer="darkRecord"><i style="background:#a00958"></i><em>O. alanya</em> · 2020</label><button id="locateDark" title="Karanlık zon kaydına git" aria-label="Karanlık zon kaydına git">◎</button></div>
+<small>Kesikli çember yaklaşık konumu gösterir. Açıklık hipotezi için bilgi simgesine tıklayın.</small>
 <label><input type="checkbox" data-layer="zon_model">Ekolojik zonlar</label>
 <small><i style="background:#e5961e"></i>Giriş <i style="background:#049785"></i>Alacakaranlık <i style="background:#405da9"></i>Karanlık<br>BAT eşleştirmeleri istasyon numarasına dayanır. Zonlar yaklaşıktır.</small>
 </details>
 <details><summary>Kaynaklar ve notlar</summary>
 <p>AKÜMAK, Eylül 2020. Çizim Deniz Can Çay. Girişte E. Gilli, E. Tok ve A. Yamaç’ın 2015 planından yararlanılmıştır.</p>
 <p>G. Demir (2024), Hacettepe Üniversitesi, yüksek lisans tezi. Şekil 3 ve 18, Tablo 1 ve 3, katalog. Sektörler tekil buluntu konumlarını göstermez.</p>
-<p>BAT (2017) ara raporu ve <a href="https://doi.org/10.16970/entoted.770018">Aydın ve Şen (2020)</a>, Şekil 2 ve Tablo 5. Eski plandaki 1.700–1.800 m kaydı güncel istasyonlarla eşleştirilemedi. Tür katmanı 19 BAT istasyonunu gösterir.</p>
+<p>BAT (2017) ara raporu ve <a href="https://doi.org/10.16970/entoted.770018">Aydın ve Şen (2020)</a>, Şekil 2 ve Tablo 5. BAT katmanında 19 istasyon vardır. 2020 çalışmasındaki 1.700–1.800 m kaydı, işaretli plan kesiti esas alınarak ayrıca gösterilmiştir. Kesin istasyon bilinmiyor.</p>
 <p>WGS 84 / UTM 36N • Grid kuzeyi. Çizim ve ölçüm hatları yer yer ayrışır.</p>
 </details>
 </aside>
 <div id="north">K<br>▲</div><div id="scale"></div>
 <small id="note">Sürükle · Tekerlekle yakınlaştır · Noktaya tıkla</small>
-<section id="info" hidden aria-live="polite"><button aria-label="Bilgiyi kapat">×</button><div id="record"></div></section>
-<script src="kadiini.js?v=4"></script>
+<section id="info" hidden aria-live="polite"><button aria-label="Bilgiyi kapat">×</button><div id="record"></div><div id="sourceDark" hidden><a href="https://doi.org/10.16970/entoted.770018" target="_blank" rel="noopener">Aydın ve Şen (2020)</a> · s. 549, Şekil 2 · s. 551, Tablo 5 · s. 553, tartışma</div></section>
+<script src="kadiini.js?v=5"></script>
 </body></html>

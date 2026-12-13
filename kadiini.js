@@ -29,6 +29,8 @@ function draw() {
   atlas.classList.toggle("overview",surfaceControl.checked && zoom*unit()<1.6);
   atlas.classList.toggle('closeup',unit()*zoom>6);
   atlas.querySelectorAll('.pin').forEach(el=>el.setAttribute('transform','scale('+(1/(unit()*zoom))+')'));
+  atlas.classList.toggle('showSpecies',zoom*unit()>3);
+  byId('darkIcon').setAttribute('transform','scale('+(1/(zoom*unit()))+')');
   const w=map.clientWidth/(unit()*zoom), h=map.clientHeight/(unit()*zoom);
   atlas.setAttribute('viewBox',[center[0]-w/2,center[1]-h/2,w,h].join(' '));
   slider.value=Math.round(zoom*100);
@@ -102,13 +104,24 @@ map.onpointercancel=map.onpointerup=e=>{
   if(e.type==='pointerup' && !drag.moved) {
     if(compact.matches) toggle(false);
     if(drag.target) {
-      byId('record').textContent=drag.target.querySelector('title').textContent;
-      info.hidden=false;
-      info.scrollTop=0;
+      showRecord(drag.target);
     } else closeInfo();
   }
   drag=null;
 };
+function showRecord(target) {
+  byId('record').textContent=target.querySelector('title').textContent;
+  byId('sourceDark').hidden=!target.closest('#darkRecord');
+  info.hidden=false;
+  info.scrollTop=0;
+}
+function locateDark() {
+  if(!atlas) return;
+  enableLayer('darkRecord');
+  preset(7.5,compact.matches?[73,148]:[79,120]);
+  showRecord(byId('darkRecord').firstElementChild);
+}
+byId('locateDark').onclick=locateDark;
 function surface() {
   const on=surfaceControl.checked;
   byId('opacity-row').hidden=!on;
@@ -179,7 +192,7 @@ inputs.forEach(input => input.onchange=()=>{
   if(input.checked && input.closest('#protection')) fitBounds(630,640,261,277);
 });
 async function loadPlan() {
-  const response=await fetch('kadiini.svg?v=4');
+  const response=await fetch('kadiini.svg?v=5');
   if(!response.ok) throw Error('SVG '+response.status);
   const svg=new DOMParser().parseFromString(await response.text(),'image/svg+xml').documentElement;
   if(svg.localName!=='svg') throw Error('SVG');
@@ -190,12 +203,12 @@ async function loadPlan() {
   [...byId('sektor_sema').children].forEach((el,i)=>{
     el.querySelector('title').textContent=sectors[i].querySelector('title').textContent;
   });
-  for(const id of ['zon_model','istasyon','sektor_sema','sektor_temsil','BAT_istasyon','Ovaliptila_BAT','sondaj','giris','mouth']) {
+  for(const id of ['zon_model','istasyon','sektor_sema','sektor_temsil','BAT_istasyon','Ovaliptila_BAT','sondaj','giris','mouth','darkRecord']) {
     const group=byId(id);
     group.parentNode.append(group);
     for(const el of group.children) {
       el.classList.add('target');
-      const circle=el.querySelector('circle');
+      const circle=el.querySelector(':scope > circle');
       if(circle) {
         const hit=circle.cloneNode();
         hit.setAttribute('r','2.25');
@@ -205,6 +218,7 @@ async function loadPlan() {
     }
   }
   inputs.forEach(apply);
+  if(location.hash==='#karanlik-zon') locateDark();
   draw();
 }
 loadPlan().catch(()=>{wrapper.textContent='Plan açılamadı. Sayfayı yenileyin.';});
