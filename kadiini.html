@@ -74,13 +74,22 @@ svg .target{pointer-events:visiblePainted;cursor:pointer}
 #info:has(#sourceDark:not([hidden])) #record{font-size:15px}
 #sourceDark{margin-top:10px;font-size:13px;line-height:1.45}
 #sourceDark a{color:#003366}
+#map-wrapper svg .under{pointer-events:none}
+.land i{outline:1px solid #415160}
+#map-wrapper svg.regional #galeri path{fill:white;stroke:#142332;stroke-width:5px;paint-order:stroke fill;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+#map-wrapper svg.regional #olcum path{stroke:#fff;stroke-width:1.7px;vector-effect:non-scaling-stroke}
+#mapLabels{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#mapLabels text{fill:#142332;font:14px Arial,sans-serif}
+#mapLabels rect{fill:#fff;fill-opacity:.94;stroke:#344453;stroke-width:.8}
+#mapLabels .area-value{font-weight:bold;font-size:13px}
+@media(max-width:760px){#mapLabels text,#mapLabels .area-value{font-size:11px}}
 </style>
 </head>
 <body>
 <a id="back-button" href="index.html">← Ana Menü</a>
 <button id="toggle" aria-controls="panel">Katmanlar</button>
 <main id="map-container" tabindex="0" aria-label="Kadıini Mağarası, sürükleyerek gezinin">
-<div id="map-wrapper">Plan yükleniyor…</div></main>
+<div id="map-wrapper">Plan yükleniyor…</div><svg id="mapLabels" aria-hidden="true"></svg></main>
 <aside id="panel">
 <h1>Kadıini Mağarası</h1>
 <small>Oba, Alanya • Antalya<br>2.676 m uzunluk · 61 m derinlik</small>
@@ -90,6 +99,7 @@ svg .target{pointer-events:visiblePainted;cursor:pointer}
 <button id="plus" aria-label="Yakınlaştır">+</button><output id="zoom-value">100%</output></div>
 <label><input type="checkbox" data-layer="yuzey">Uydu görüntüsü</label>
 <div id="opacity-row" hidden><label>Opaklık <input id="opacity" type="range" min="10" max="100" value="85"></label><button id="extent">Çevreyi göster</button><small id="status" role="status"></small></div>
+<label><input type="checkbox" id="names" checked>Alan adları</label>
 <label><input type="checkbox" checked data-layer="galeri">Galeri dolgusu</label>
 <label><input type="checkbox" checked data-layer="cizim_detayi">Duvarlar</label>
 <label><input type="checkbox" checked data-layer="simgeler">Simgeler</label>
@@ -120,24 +130,18 @@ svg .target{pointer-events:visiblePainted;cursor:pointer}
 <label><input type="checkbox" checked data-layer="giris mouth refLabels">Ağız ve istasyon 0</label>
 <details><summary>Ağız konumu</summary>
 <small>▲ AKÜMAK plan simgesi<br>36,586006° K · 32,078343° D<br>● Ölçüm başlangıcı<br>36,586070° K · 32,078290° D<br>Aradaki uzaklık 8,58 m. Ağız simgesi çizimden alınmıştır.</small>
-</details><details id="protection" open><summary>Koruma alanı</summary><div class="land"><label><input type="checkbox" data-layer="sit"><i style="background:#007b49"></i>Arkeolojik sit</label><button data-focus="sit" aria-label="Arkeolojik sit katmanını göster ve yakınlaştır" title="Göster ve yakınlaştır">◎</button></div>
-<div class="land"><label><input type="checkbox" data-layer="corners"><i style="background:#007b49"></i>Sınır noktaları</label><button data-focus="corners" aria-label="Sınır noktaları katmanını göster ve yakınlaştır" title="Göster ve yakınlaştır">◎</button></div>
+</details><details id="protection" open><summary>Koruma alanı</summary><div class="land"><label><input type="checkbox" data-layer="sit"><i style="background:#10c9ef"></i>2019 arkeolojik sit</label><button data-focus="sit" aria-label="Arkeolojik sit katmanını göster ve yakınlaştır" title="Göster ve yakınlaştır">◎</button></div>
+<div class="land"><label><input type="checkbox" data-layer="corners"><i style="background:#10c9ef"></i>Sınır noktaları</label><button data-focus="corners" aria-label="Sınır noktaları katmanını göster ve yakınlaştır" title="Göster ve yakınlaştır">◎</button></div>
 <small>I. derece · Değirmendere · 2,76 ha (UTM)</small></details>
-<details id="mining"><summary>Maden sahaları</summary>
-<small>Asmaca · ER 3381718<br>Ocak 2022 ÇED ve KMZ verileri</small>
+<details id="mining" open><summary>Maden sahaları</summary>
 <p><button id="both">Mağara ve ocak</button> <button id="clearMine">Kapat</button></p>
-<div class="land"><label><input type="checkbox" data-layer="huib"><i style="background:#8c279a"></i>HÜİB sınırı</label><button data-focus="huib" aria-label="HÜİB sınırı katmanını göster ve yakınlaştır" title="Göster ve yakınlaştır">◎</button></div>
-<div class="land"><label><input type="checkbox" data-layer="existing"><i style="background:#0161bd"></i>ÇED 2019</label><button data-focus="existing" aria-label="ÇED 2019 katmanını göster ve yakınlaştır" title="Göster ve yakınlaştır">◎</button></div>
-<div class="land"><label><input type="checkbox" data-layer="extra"><i style="background:#bb5700"></i>İlave ÇED</label><button data-focus="extra" aria-label="İlave ÇED katmanını göster ve yakınlaştır" title="Göster ve yakınlaştır">◎</button></div>
-<div class="land"><label><input type="checkbox" data-layer="total"><i style="background:#344088"></i>Toplam ÇED</label><button data-focus="total" aria-label="Toplam ÇED katmanını göster ve yakınlaştır" title="Göster ve yakınlaştır">◎</button></div>
-<div class="land"><label><input type="checkbox" data-layer="pit"><i style="background:#da2522"></i>Planlanan kazı</label><button data-focus="pit" aria-label="Planlanan kazı katmanını göster ve yakınlaştır" title="Göster ve yakınlaştır">◎</button></div>
-<div class="land"><label><input type="checkbox" data-layer="plant"><i style="background:#008786"></i>Kırma-eleme</label><button data-focus="plant" aria-label="Kırma-eleme katmanını göster ve yakınlaştır" title="Göster ve yakınlaştır">◎</button></div>
-<div class="land"><label><input type="checkbox" data-layer="soil"><i style="background:#8b461e"></i>Toprak deposu</label><button data-focus="soil" aria-label="Toprak deposu katmanını göster ve yakınlaştır" title="Göster ve yakınlaştır">◎</button></div>
-<div class="land"><label><input type="checkbox" data-layer="stock"><i style="background:#af2867"></i>Ürün stoku</label><button data-focus="stock" aria-label="Ürün stoku katmanını göster ve yakınlaştır" title="Göster ve yakınlaştır">◎</button></div>
-<div class="land"><label><input type="checkbox" data-layer="camp"><i style="background:#142231"></i>Şantiye</label><button data-focus="camp" aria-label="Şantiye katmanını göster ve yakınlaştır" title="Göster ve yakınlaştır">◎</button></div>
-<div class="land"><label><input type="checkbox" data-layer="har"><i style="background:#804fbb"></i>Komşu ihale</label><button data-focus="har" aria-label="Komşu ihale katmanını göster ve yakınlaştır" title="Göster ve yakınlaştır">◎</button></div>
-<div class="land"><label><input type="checkbox" data-layer="research"><i style="background:#ad3900"></i>Maden noktası</label><button data-focus="research" aria-label="Maden noktası katmanını göster ve yakınlaştır" title="Göster ve yakınlaştır">◎</button></div>
-<small>◎ Katmanı açıp yakınlaştırır. Planlanan kazı sınırı fiilî kazı alanını göstermez.</small></details><details><summary>Arkeoloji</summary>
+<div class="land"><label><input type="checkbox" data-layer="damage"><i style="background:#ef3b36"></i>Yüzey tahribatı</label><button data-focus="damage" aria-label="Yüzey tahribatı katmanına git" title="Göster ve yakınlaştır">◎</button></div>
+<div class="land"><label><input type="checkbox" data-layer="existing"><i style="background:#ffce37"></i>İlk ÇED · 2019</label><button data-focus="existing" aria-label="İlk ÇED · 2019 katmanına git" title="Göster ve yakınlaştır">◎</button></div>
+<div class="land"><label><input type="checkbox" data-layer="extra"><i style="background:#ff9325"></i>İlave ÇED · 2022</label><button data-focus="extra" aria-label="İlave ÇED · 2022 katmanına git" title="Göster ve yakınlaştır">◎</button></div>
+<div class="land"><label><input type="checkbox" data-layer="huib"><i style="background:#f7f9fc"></i>HÜİB sınırı</label><button data-focus="huib" aria-label="HÜİB sınırı katmanına git" title="Göster ve yakınlaştır">◎</button></div>
+<div class="land"><label><input type="checkbox" data-layer="har"><i style="background:#b590f5"></i>İhale sahası</label><button data-focus="har" aria-label="İhale sahası katmanına git" title="Göster ve yakınlaştır">◎</button></div>
+<details><summary>Diğer sahalar</summary><div class="land"><label><input type="checkbox" data-layer="total"><i style="background:#344088"></i>Toplam ÇED</label><button data-focus="total" aria-label="Toplam ÇED katmanını göster ve yakınlaştır" title="Göster ve yakınlaştır">◎</button></div><div class="land"><label><input type="checkbox" data-layer="pit"><i style="background:#da2522"></i>Planlanan kazı</label><button data-focus="pit" aria-label="Planlanan kazı katmanını göster ve yakınlaştır" title="Göster ve yakınlaştır">◎</button></div><div class="land"><label><input type="checkbox" data-layer="plant"><i style="background:#008786"></i>Kırma-eleme</label><button data-focus="plant" aria-label="Kırma-eleme katmanını göster ve yakınlaştır" title="Göster ve yakınlaştır">◎</button></div><div class="land"><label><input type="checkbox" data-layer="soil"><i style="background:#8b461e"></i>Toprak deposu</label><button data-focus="soil" aria-label="Toprak deposu katmanını göster ve yakınlaştır" title="Göster ve yakınlaştır">◎</button></div><div class="land"><label><input type="checkbox" data-layer="stock"><i style="background:#af2867"></i>Ürün stoku</label><button data-focus="stock" aria-label="Ürün stoku katmanını göster ve yakınlaştır" title="Göster ve yakınlaştır">◎</button></div><div class="land"><label><input type="checkbox" data-layer="camp"><i style="background:#142231"></i>Şantiye</label><button data-focus="camp" aria-label="Şantiye katmanını göster ve yakınlaştır" title="Göster ve yakınlaştır">◎</button></div><div class="land"><label><input type="checkbox" data-layer="research"><i style="background:#ad3900"></i>Maden noktası</label><button data-focus="research" aria-label="Maden noktası katmanını göster ve yakınlaştır" title="Göster ve yakınlaştır">◎</button></div></details>
+<small>Asmaca · ER 3381718<br>ÇED sınırları Ocak 2022 raporuna, yüzey izi güncel KML’ye dayanır.</small></details><details><summary>Arkeoloji</summary>
 <label><input type="checkbox" checked data-layer="sektor_sema sektor_temsil"><i style="background:#ab393b"></i>Sektörler</label>
 <label><input type="checkbox" data-layer="Demir_Sekil18">Kullanım alanları</label>
 <label><input type="checkbox" data-layer="sondaj">Kökten kazı yeri</label>
@@ -161,5 +165,5 @@ svg .target{pointer-events:visiblePainted;cursor:pointer}
 <div id="north">K<br>▲</div><div id="scale"></div>
 <small id="note">Sürükle · Tekerlekle yakınlaştır · Noktaya tıkla</small>
 <section id="info" hidden aria-live="polite"><button aria-label="Bilgiyi kapat">×</button><div id="record"></div><div id="sourceDark" hidden><a href="https://doi.org/10.16970/entoted.770018" target="_blank" rel="noopener">Aydın ve Şen (2020)</a> · s. 549, Şekil 2 · s. 551, Tablo 5 · s. 553, tartışma</div></section>
-<script src="kadiini.js?v=5"></script>
+<script src="kadiini.js?v=6"></script>
 </body></html>

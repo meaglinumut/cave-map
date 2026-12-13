@@ -24,6 +24,68 @@ function scaleBar() {
   byId('scale').style.width = meters*pixels+'px';
   byId('scale').textContent = meters+' m';
 }
+// Label anchors and preferred callout offsets in plan metres.
+const areaNames = {
+  damage:['Yüzey tahribatı','10,17 ha',-274,181,-330,355],
+  existing:['İlk ÇED','15,29 ha',-508,-205,-187,-150],
+  extra:['İlave ÇED','26,07 ha',130,-315,174,-132],
+  huib:['HÜİB sınırı','53,66 ha',-112,-405,-80,-80],
+  har:['Maden ihale sahası','19,68 ha',392,-100,245,-116],
+  sit:['2019 arkeolojik sit','2,76 ha',640,724,-243,175],
+  total:['Toplam ÇED','41,36 ha',-117,-320,-118,140],
+  pit:['Planlanan kazı','40,16 ha',100,-158,135,120],
+  plant:['Kırma-eleme','0,55 ha',-292,92,155,47],
+  stock:['Ürün stoku','0,54 ha',-326,12,-120,-55],
+  camp:['Şantiye','0,03 ha',-330,63,-150,46],
+  soil:['Toprak deposu','0,08 ha',-289,139,-135,120],
+  research:['Maden noktası','',-375,-65,-170,-30],
+  galeri:['Kadıini Mağarası','',322,431,330,-140],
+  mouth:['Giriş','',751,756,105,118]
+};
+const labelSVG=byId('mapLabels');
+const metrics=document.createElement('canvas').getContext('2d');
+function renderNames() {
+  const active=Object.keys(areaNames).filter(k=>byId(k).style.display!=='none' && !['galeri','mouth'].includes(k));
+  const px=unit()*zoom, regional=active.length>0 && px<1.35;
+  atlas.classList.toggle('regional',regional);
+  byId('hatch').setAttribute('patternTransform','scale('+(1/px)+') rotate(45)');
+  if(!byId('names').checked || !active.length) {labelSVG.replaceChildren();return;}
+  if(regional) for(const k of ['galeri','mouth']) if(byId(k).style.display!=='none')active.push(k);
+  const W=map.clientWidth,H=map.clientHeight,small=W<650;
+  const size=small?11:14,lineHeight=small?13:16,margin=7;
+  metrics.font=size+'px Arial';
+  const block=[],lines=[],boxes=[];
+  const clamp=(x,a,b)=>Math.min(Math.max(a,x),b);
+  const top=compact.matches?55:margin, bottom=H-42;
+  for(const key of active) {
+    const [name,value,X,Y,dx,dy]=areaNames[key];
+    const x=W/2+(X-center[0])*px, y=H/2+(Y-center[1])*px;
+    if(x<0||x>W||y<0||y>H)continue;
+    const w=Math.ceil(metrics.measureText(name).width)+14,h=(value?2:1)*lineHeight+8;
+    const offset=(n,m)=>Math.sign(n)*clamp(Math.abs(n)*px,m,small?100:204);
+    const tx=x+offset(dx,w/2+14),ty=y+offset(dy,h/2+12);
+    let best=null;
+    for(let i=0;i<=Math.ceil(H/(h+5));i++) {
+      for(const side of [1,-1]) {
+        const cx=clamp(x+(tx-x)*side,margin+w/2,W-margin-w/2);
+        const cy=clamp(ty+Math.ceil(i/2)*(i%2?1:-1)*(h+5),top+h/2,bottom-h/2);
+        const l=cx-w/2,t=cy-h/2;
+        const collisions=block.filter(b=>l<b.r+4 && l+w>b.l-4 && t<b.b+4 && t+h>b.t-4).length;
+        const score=collisions*1e5+Math.hypot(cx-tx,cy-ty)+Math.hypot(x-cx,y-cy)*.3+
+          (x>l-6 && x<l+w+6 && y>t-6 && y<t+h+6?500:0);
+        if(!best||score<best.score) best={l,t,r:l+w,b:t+h,cx,cy,score};
+      }
+      if(i>2 && best.score<100)break;
+    }
+    const {l,t,cx,cy}=best;block.push(best);
+    const path='M'+x+' '+y+' L'+cx+' '+cy;
+    lines.push('<path d="'+path+'" stroke="#14222e" stroke-opacity=".9" stroke-width="3"/><path d="'+path+'" stroke="white" stroke-width="1.5"/>');
+    boxes.push('<g data-name="'+key+'" transform="translate('+l+' '+t+')"><rect width="'+w+'" height="'+h+'" rx="2"/><text text-anchor="middle" x="'+w/2+'" y="'+(size+3)+'">'+name+'</text>'+(value?'<text class="area-value" text-anchor="middle" x="'+w/2+'" y="'+(size+3+lineHeight)+'">'+value+'</text>':'')+'</g>');
+  }
+  labelSVG.innerHTML=lines.join('')+boxes.join('');
+}
+byId('names').onchange=draw;
+
 function draw() {
   if(!atlas) return;
   atlas.classList.toggle("overview",surfaceControl.checked && zoom*unit()<1.6);
@@ -36,6 +98,7 @@ function draw() {
   slider.value=Math.round(zoom*100);
   byId('zoom-value').textContent=slider.value+'%';
   scaleBar();
+  renderNames();
 }
 function resize(z,x=0,y=0,focus=null) {
   const next=Math.min(32,Math.max(Number(slider.min)/100,z));
@@ -155,11 +218,17 @@ function fitBounds(x,y,width,height) {
   preset(factor,[x+width/2,y+height/2]);
 }
 function showAreas() {
-  fitBounds(-710,-440,1515,1360);
+  fitBounds(-765,-470,1660,1400);
 }
 byId('both').onclick=()=>{
-  if(!document.querySelector('#mining input:checked')) enableLayer('pit');
-  enableLayer('sit');
+  if(!atlas)return;
+  const selected=['damage','existing','extra','huib','har','sit','galeri','olcum','giris','yuzey'];
+  for(const input of inputs) {
+    input.checked=selected.includes(input.dataset.layer.split(' ')[0]);
+    apply(input);
+  }
+  byId('names').checked=true;
+  byId('mining').open=true;
   showAreas();
 };
 byId('clearMine').onclick=()=>{
@@ -167,6 +236,7 @@ byId('clearMine').onclick=()=>{
     input.checked=false;
     apply(input);
   });
+  draw();
   closeInfo();
 };
 byId('mouthView').onclick=()=>{
@@ -189,16 +259,19 @@ inputs.forEach(input => input.onchange=()=>{
   apply(input);
   closeInfo();
   if(input.checked && input.closest('#mining')) showAreas();
-  if(input.checked && input.closest('#protection')) fitBounds(630,640,261,277);
+  else if(input.checked && input.closest('#protection')) {
+    if(document.querySelector('#mining input:checked')) showAreas();
+    else fitBounds(584,610,295,341);
+  } else draw();
 });
 async function loadPlan() {
-  const response=await fetch('kadiini.svg?v=5');
+  const response=await fetch('kadiini.svg?v=6');
   if(!response.ok) throw Error('SVG '+response.status);
   const svg=new DOMParser().parseFromString(await response.text(),'image/svg+xml').documentElement;
   if(svg.localName!=='svg') throw Error('SVG');
   wrapper.replaceChildren(document.importNode(svg,true));
   atlas=wrapper.querySelector('svg');
-  for(const mark of atlas.querySelectorAll('.surface-feature > *')) mark.classList.add('target');
+  for(const mark of atlas.querySelectorAll('.surface-feature > :not(.under)')) mark.classList.add('target');
   const sectors=byId('sektor_temsil').children;
   [...byId('sektor_sema').children].forEach((el,i)=>{
     el.querySelector('title').textContent=sectors[i].querySelector('title').textContent;
@@ -219,6 +292,7 @@ async function loadPlan() {
   }
   inputs.forEach(apply);
   if(location.hash==='#karanlik-zon') locateDark();
+  if(location.hash==='#maden') byId('both').click();
   draw();
 }
 loadPlan().catch(()=>{wrapper.textContent='Plan açılamadı. Sayfayı yenileyin.';});
