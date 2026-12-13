@@ -37,6 +37,22 @@ svg .target{pointer-events:visiblePainted;cursor:pointer}
 .target:hover circle,.target:hover path{stroke:#ff6000}
 #note{position:fixed;left:290px;bottom:10px;background:#fffe;padding:5px;color:#345;pointer-events:none}
 @media(max-width:760px){#map-container{left:0}#note{display:none}#panel{max-height:calc(100dvh - 78px)}}
+#legend div{display:flex;align-items:center;gap:6px;padding:2px 0}
+#legend svg{width:31px;height:22px;flex:none}
+#olcum path{stroke-width:.18;stroke-linecap:round} #simgeler{pointer-events:none}
+#legend[open]{background:white;border:1px solid #bbb;padding:6px}
+#opacity{width:130px}
+#opacity-row{padding:0 0 6px 6px}
+#status{display:block}
+#north,#note,#scale{background:#fffffff2;color:#003366;padding:3px}
+#scale{box-sizing:border-box;padding:0}
+#map-wrapper{display:block}
+#map-wrapper svg.overview #galeri path{stroke:#eeffb6;stroke-width:3px;vector-effect:non-scaling-stroke;stroke-linejoin:round;paint-order:stroke fill}
+#map-wrapper svg{user-select:none;overflow:hidden}
+#map-container{touch-action:none}
+#map-container:active{cursor:grabbing}
+#map-container{scrollbar-width:none}
+#map-container::-webkit-scrollbar{display:none}
 </style>
 </head>
 <body>
@@ -51,10 +67,32 @@ svg .target{pointer-events:visiblePainted;cursor:pointer}
 <div id="zoom-panel"><button id="minus" aria-label="Uzaklaştır">−</button>
 <input id="zoom-slider" aria-label="Yakınlaştırma" type="range" min="100" max="3200" value="100" step="10">
 <button id="plus" aria-label="Yakınlaştır">+</button><output id="zoom-value">100%</output></div>
-<label><input type="checkbox" checked data-layer="galeri">Döşeme</label>
+<label><input type="checkbox" data-layer="yuzey">Uydu görüntüsü</label>
+<div id="opacity-row" hidden><label>Opaklık <input id="opacity" type="range" min="10" max="100" value="85"></label><button id="extent">Çevreyi göster</button><small id="status" role="status"></small></div>
+<label><input type="checkbox" checked data-layer="galeri">Galeri dolgusu</label>
 <label><input type="checkbox" checked data-layer="cizim_detayi">Duvarlar</label>
-<label><input type="checkbox" checked data-layer="renk_detayi Devam">Simgeler ve devamlar</label>
-<label><input type="checkbox" data-layer="plan_simgeleri">Simge bilgileri</label>
+<label><input type="checkbox" checked data-layer="simgeler">Simgeler</label>
+<details id="legend"><summary>Lejant</summary><div><svg viewBox="-21 -15 42 30" aria-hidden="true"><path d="M-15 8 Q-1 -25 15 8 Q0 3 -15 8Z" fill="#281d13" stroke="#e8c51b" stroke-width="1.5" stroke-linejoin="round"/><path d="M-10 2H10 M-8 -1H8 M-5 -4H5 M0 -7V5 M-4 -5V5 M4 -5V5 M-8 0V6 M8 0V6" fill="none" stroke="#a64a28" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/></svg>Traverten</div>
+<div><svg viewBox="-21 -15 42 30" aria-hidden="true"><path d="M-8 -11L0 -2 8 -11 M0 -2V11" fill="none" stroke="#e2cf19" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Sarkıt</div>
+<div><svg viewBox="-21 -15 42 30" aria-hidden="true"><path d="M-8 11L0 2 8 11 M0 2V-11" fill="none" stroke="#e2cf19" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Dikit</div>
+<div><svg viewBox="-21 -15 42 30" aria-hidden="true"><path d="M-8 -12L0 -3 8 -12 M0 -3V3 M-8 12L0 3 8 12" fill="none" stroke="#e2cf19" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Sütun</div>
+<div><svg viewBox="-21 -15 42 30" aria-hidden="true"><path d="M-10 -2C-16 -9 -18 0 -14 0 C-18 5 -11 8 -10 2 H10 C14 8 18 2 14 0 C18 -5 12 -7 10 -2Z" fill="#d5bf70" stroke="#bda650" stroke-width="0.6" stroke-linejoin="round"/></svg>İnsan kemiği</div>
+<div><svg viewBox="-21 -15 42 30" aria-hidden="true"><circle r="12" fill="white" stroke="#52a1c9" stroke-width="1.6"/><circle r="9" cy="3" fill="#6dc2ce"/><circle r="4.6" cx="-2" cy="6" fill="#faffff"/></svg>Mağara incisi</div>
+<div><svg viewBox="-21 -15 42 30" aria-hidden="true"><path d="M-14 6Q2 -24 14 9Z" fill="#f6fcfb" stroke="#2e9c9b" stroke-width="1.5" stroke-linejoin="round"/><path d="M-6 1h4m-2 -2v4M1 -4h4m-2 -2v4M4 3h4m-2 -2v4" fill="none" stroke="#26969a" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Kral havuzu</div>
+<div><svg viewBox="-21 -15 42 30" aria-hidden="true"><path d="M-10 -10V0H10V10 M-3 -10V0 M3 0V10" fill="none" stroke="#ce3032" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Helektit</div>
+<div><svg viewBox="-21 -15 42 30" aria-hidden="true"><path d="M-7 -11L4 0Q8 4 0 6V11 M0 -4L6 -11" fill="none" stroke="#994686" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Fil kulağı</div>
+<div><svg viewBox="-21 -15 42 30" aria-hidden="true"><ellipse cy="-5" rx="5" ry="6.5" fill="#a5e0bc" stroke="#469d71" transform="rotate(0)"/><ellipse cy="-5" rx="5" ry="6.5" fill="#a5e0bc" stroke="#469d71" transform="rotate(72)"/><ellipse cy="-5" rx="5" ry="6.5" fill="#a5e0bc" stroke="#469d71" transform="rotate(144)"/><ellipse cy="-5" rx="5" ry="6.5" fill="#a5e0bc" stroke="#469d71" transform="rotate(216)"/><ellipse cy="-5" rx="5" ry="6.5" fill="#a5e0bc" stroke="#469d71" transform="rotate(288)"/><circle r="3" fill="#f6f8cd"/></svg>Mağara çiçeği</div>
+<div><svg viewBox="-21 -15 42 30" aria-hidden="true"><path d="M-11 0Q-8 -10 0 -2 Q4 -12 9 -6 M0 -2 L3 9" fill="none" stroke="#603d37" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Guano</div>
+<div><svg viewBox="-21 -15 42 30" aria-hidden="true"><path d="M-18 5Q0 -9 18 5 M-15 3l-3 -4M-10 0l-2 -4M-5 -2l-1 -4M0 -2V-6M5 -2l1 -4M10 0l2 -4M15 3l3 -4" fill="none" stroke="#182c29" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Eğim</div>
+<div><svg viewBox="-21 -15 42 30" aria-hidden="true"><ellipse rx="17" ry="11" stroke="#263968" stroke-width="1.5" fill="#263968"/></svg>Mavi çamur</div>
+<div><svg viewBox="-21 -15 42 30" aria-hidden="true"><ellipse rx="17" ry="11" stroke="#409ba2" stroke-width="1.5" fill="#86c9ca"/></svg>Göl, su birikintisi</div>
+<div><svg viewBox="-21 -15 42 30" aria-hidden="true"><ellipse rx="17" ry="11" stroke="#c7c749" stroke-width="1.5" fill="#e9eaa4"/></svg>Kumsal</div>
+<div><svg viewBox="-21 -15 42 30" aria-hidden="true"><path d="M-10 -8L10 0 -10 8Z" fill="#101716"/></svg>Giriş simgesi</div>
+<div><svg viewBox="-21 -15 42 30" aria-hidden="true"><path d="M-5 -6C-6 -14 8 -13 5 -5C4 -2 0 -2 0 4" fill="none" stroke="#131d1c" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><circle cy="10" r="1.8" fill="#131d1c"/></svg>Ölçülmemiş kol</div>
+<div><svg viewBox="-21 -15 42 30" aria-hidden="true"><rect x="-15" y="-10" width="30" height="20" stroke="#317d5f" stroke-width="1.5" fill="#70776a"/><text text-anchor="middle" fill="#fff" y="3" font-size="9" font-family="sans-serif">K.K.</text></svg>Kılıç Kökten kazı yeri</div>
+<div><svg viewBox="-21 -15 42 30" aria-hidden="true"><path d="M-6 -10Q-5 -7 -10 -3Q-16 6 -5 11H5Q16 6 10 -3Q5 -7 6 -10Z" fill="#e46c1b" stroke="#b84814" stroke-width="1.1" stroke-linejoin="round"/><path d="M-6 -10H6" fill="none" stroke="#542c20" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M-8 1Q-8 -2 -5 -4" fill="none" stroke="#ffc557" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Testi</div>
+<div><svg viewBox="-21 -15 42 30" aria-hidden="true"><path d="M-14 1L-5 -11L9 -9L14 4L3 11L-9 9Z" fill="#c7c5c5" stroke="#132925" stroke-width="1.1" stroke-linejoin="round"/><path d="M-5 -11L0 0L14 4 M0 0L-9 9" fill="none" stroke="#202826" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Kaya bloğu</div>
+</details>
 <label><input type="checkbox" checked data-layer="olcum giris">Ölçüm hattı</label>
 <label><input type="checkbox" data-layer="istasyon">İstasyonlar</label>
 <label><input type="checkbox" checked data-layer="scale north">Ölçek ve kuzey</label>
@@ -80,5 +118,5 @@ svg .target{pointer-events:visiblePainted;cursor:pointer}
 <div id="north">K<br>▲</div><div id="scale"></div>
 <small id="note">Sürükle · Tekerlekle yakınlaştır · Noktaya tıkla</small>
 <section id="info" hidden aria-live="polite"><button aria-label="Bilgiyi kapat">×</button><div id="record"></div></section>
-<script src="kadiini.js"></script>
+<script src="kadiini.js?v=3"></script>
 </body></html>

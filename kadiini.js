@@ -13,57 +13,90 @@ byId('toggle').onclick = () => toggle(panel.hidden);
 function closeInfo() { info.hidden = true; }
 info.querySelector('button').onclick = closeInfo;
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeInfo(); });
+const surfaceControl = document.querySelector('[data-layer="yuzey"]');
+const opacitySlider = byId('opacity');
+const center = [405,400], pointers = new Map();
+let atlas, pinch;
 function unit() { return Math.min(map.clientWidth/810, map.clientHeight/800); }
 function scaleBar() {
   const pixels = unit()*zoom;
-  const meters = [1,2,5,10,20,25,50,100,200,500].filter(m => m*pixels <= 125).pop() || 1;
+  const meters = [1,2,5,10,20,25,50,100,200,500,1000].filter(m => m*pixels <= 125).pop() || 1;
   byId('scale').style.width = meters*pixels+'px';
   byId('scale').textContent = meters+' m';
 }
-function resize(z, x=map.clientWidth/2, y=map.clientHeight/2, focus=null) {
-  const u = (map.scrollLeft+x)/zoom, v = (map.scrollTop+y)/zoom;
-  zoom = Math.max(1,Math.min(32,Math.round(z*10)/10));
-  wrapper.style.width = wrapper.style.height = zoom*100+'%';
-  if (focus) {
-    map.scrollLeft = (map.clientWidth/2+(focus[0]-405)*unit())*zoom-x;
-    map.scrollTop = (map.clientHeight/2+(focus[1]-400)*unit())*zoom-y;
-  } else {
-    map.scrollLeft = u*zoom-x;
-    map.scrollTop = v*zoom-y;
-  }
-  slider.value = Math.round(zoom*100);
-  byId('zoom-value').textContent = slider.value+'%';
+function draw() {
+  if(!atlas) return;
+  atlas.classList.toggle("overview",surfaceControl.checked && zoom*unit()<1.6);
+  const w=map.clientWidth/(unit()*zoom), h=map.clientHeight/(unit()*zoom);
+  atlas.setAttribute('viewBox',[center[0]-w/2,center[1]-h/2,w,h].join(' '));
+  slider.value=Math.round(zoom*100);
+  byId('zoom-value').textContent=slider.value+'%';
   scaleBar();
 }
-slider.oninput = () => resize(slider.value/100);
-byId('plus').onclick = () => resize(zoom*1.5);
-byId('minus').onclick = () => resize(zoom/1.5);
-byId('fit').onclick = () => { closeInfo(); resize(1); if (compact.matches) toggle(false); };
-byId('entry').onclick = () => { closeInfo(); resize(3.4,undefined,undefined,[666,681]); if(compact.matches) toggle(false); };
-window.addEventListener('resize',scaleBar);
-map.addEventListener('wheel',e => {
-  if(e.ctrlKey) return;
+function resize(z,x=0,y=0,focus=null) {
+  const next=Math.min(32,Math.max(Number(slider.min)/100,z));
+  const delta=(1/zoom-1/next)/unit();
+  center[0]=focus ? focus[0] : center[0]+x*delta;
+  center[1]=focus ? focus[1] : center[1]+y*delta;
+  zoom=next;
+  draw();
+}
+function preset(z,point) {
+  resize(z,0,0,point);
+  closeInfo();
+  if(compact.matches) toggle(false);
+}
+slider.step=1;
+slider.oninput=()=>resize(slider.value/100);
+byId('plus').onclick=()=>resize(zoom*1.5);
+byId('minus').onclick=()=>resize(zoom/1.5);
+byId('fit').onclick=()=>preset(1,[405,400]);
+byId('entry').onclick=()=>preset(3.4,[666,681]);
+byId('extent').onclick=()=>preset(.98*Math.min(map.clientWidth/3156,map.clientHeight/1944)/unit(),[126,252]);
+window.addEventListener('resize',draw);
+function relative(e) {
+  const r=map.getBoundingClientRect();
+  return [e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2];
+}
+map.addEventListener('wheel',e=>{
   e.preventDefault();
-  resize(zoom*(e.deltaY<0?1.25:0.8), e.clientX-map.offsetLeft,e.clientY-map.offsetTop);
+  resize(zoom*Math.exp(-Math.max(-220,Math.min(220,e.deltaY*(e.deltaMode?16:1)))*.0025),...relative(e));
 },{passive:false});
-map.onpointerdown = e => {
-  if(e.button!==0 || !e.isPrimary) return;
-  drag = {x:e.clientX,y:e.clientY,left:map.scrollLeft,top:map.scrollTop,target:e.target.closest('.target')};
+function pair() {
+  const [a,b]=pointers.values();
+  return { x:(a[0]+b[0])/2, y:(a[1]+b[1])/2, d:Math.max(1,Math.hypot(a[0]-b[0],a[1]-b[1])) };
+}
+map.onpointerdown=e=>{
+  if(e.button!==0) return;
+  const xy=relative(e);
+  pointers.set(e.pointerId,xy);
   map.setPointerCapture(e.pointerId);
-  map.style.cursor='grabbing';
+  if(pointers.size===1) drag={start:xy,target:e.target.closest('.target')};
+  else { drag.moved=true; pinch=pair(); }
 };
-map.onpointermove = e => {
-  if(!drag || !e.isPrimary) return;
-  const dx=e.clientX-drag.x, dy=e.clientY-drag.y;
-  if(Math.hypot(dx,dy)>4) drag.moved=true;
-  if(drag.moved) {
-    map.scrollLeft=drag.left-dx;
-    map.scrollTop=drag.top-dy;
+map.onpointermove=e=>{
+  if(!pointers.has(e.pointerId)) return;
+  const old=pointers.get(e.pointerId), now=relative(e);
+  pointers.set(e.pointerId,now);
+  if(pointers.size>1) {
+    const p=pair();
+    center[0]-=(p.x-pinch.x)/(zoom*unit());
+    center[1]-=(p.y-pinch.y)/(zoom*unit());
+    resize(zoom*p.d/pinch.d,p.x,p.y);
+    pinch=p;
+  } else {
+    if(Math.hypot(now[0]-drag.start[0],now[1]-drag.start[1])>4) drag.moved=true;
+    if(!drag.moved) return;
+    center[0]-=(now[0]-old[0])/(zoom*unit());
+    center[1]-=(now[1]-old[1])/(zoom*unit());
+    draw();
   }
 };
-map.onpointerup = e => {
-  if(!drag || !e.isPrimary) return;
-  if(!drag.moved) {
+map.onpointercancel=map.onpointerup=e=>{
+  if(!pointers.delete(e.pointerId)) return;
+  if(pointers.size>=2) pinch=pair();
+  if(pointers.size) return;
+  if(e.type==='pointerup' && !drag.moved) {
     if(compact.matches) toggle(false);
     if(drag.target) {
       byId('record').textContent=drag.target.querySelector('title').textContent;
@@ -72,10 +105,27 @@ map.onpointerup = e => {
     } else closeInfo();
   }
   drag=null;
-  map.style.cursor='grab';
 };
-map.onpointercancel = () => {drag=null;map.style.cursor='grab';};
+function surface() {
+  const on=surfaceControl.checked;
+  byId('opacity-row').hidden=!on;
+  slider.min=on?10:100;
+  if(!on && (zoom<1 || center[0]<0 || center[0]>810 || center[1]<0 || center[1]>800)) resize(1,0,0,[405,400]);
+  const image=byId('yuzey');
+  if(!image) return;
+  draw();
+  image.style.opacity=opacitySlider.value/100;
+  if(on && !image.hasAttribute('href')) {
+    const status=byId('status');
+    status.textContent='Görüntü yükleniyor…';
+    image.onload=()=>{status.textContent='';};
+    image.onerror=()=>{status.textContent='Uydu görüntüsü yüklenemedi.';};
+    image.setAttribute('href','kadiini-yuzey.webp');
+  }
+}
+opacitySlider.oninput=surface;
 function apply(input) {
+  if(input===surfaceControl) surface();
   for (const id of input.dataset.layer.split(' ')) {
     const layer=byId(id);
     if(layer) layer.style.display=input.checked?'':'none';
@@ -84,16 +134,17 @@ function apply(input) {
 const inputs=document.querySelectorAll('[data-layer]');
 inputs.forEach(input => input.onchange=()=>{apply(input);closeInfo();});
 async function loadPlan() {
-  const response=await fetch('kadiini.svg');
+  const response=await fetch('kadiini.svg?v=3');
   if(!response.ok) throw Error('SVG '+response.status);
   const svg=new DOMParser().parseFromString(await response.text(),'image/svg+xml').documentElement;
   if(svg.localName!=='svg') throw Error('SVG');
   wrapper.replaceChildren(document.importNode(svg,true));
+  atlas=wrapper.querySelector('svg');
   const sectors=byId('sektor_temsil').children;
   [...byId('sektor_sema').children].forEach((el,i)=>{
     el.querySelector('title').textContent=sectors[i].querySelector('title').textContent;
   });
-  for(const id of ['zon_model','istasyon','plan_simgeleri','sektor_sema','sektor_temsil','BAT_istasyon','Ovaliptila_BAT','sondaj','giris']) {
+  for(const id of ['zon_model','istasyon','sektor_sema','sektor_temsil','BAT_istasyon','Ovaliptila_BAT','sondaj','giris']) {
     const group=byId(id);
     group.parentNode.append(group);
     for(const el of group.children) {
@@ -108,6 +159,6 @@ async function loadPlan() {
     }
   }
   inputs.forEach(apply);
-  scaleBar();
+  draw();
 }
 loadPlan().catch(()=>{wrapper.textContent='Plan açılamadı. Sayfayı yenileyin.';});
