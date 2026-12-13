@@ -27,6 +27,8 @@ function scaleBar() {
 function draw() {
   if(!atlas) return;
   atlas.classList.toggle("overview",surfaceControl.checked && zoom*unit()<1.6);
+  atlas.classList.toggle('closeup',unit()*zoom>6);
+  atlas.querySelectorAll('.pin').forEach(el=>el.setAttribute('transform','scale('+(1/(unit()*zoom))+')'));
   const w=map.clientWidth/(unit()*zoom), h=map.clientHeight/(unit()*zoom);
   atlas.setAttribute('viewBox',[center[0]-w/2,center[1]-h/2,w,h].join(' '));
   slider.value=Math.round(zoom*100);
@@ -47,6 +49,7 @@ function preset(z,point) {
   if(compact.matches) toggle(false);
 }
 slider.step=1;
+slider.min=10;
 slider.oninput=()=>resize(slider.value/100);
 byId('plus').onclick=()=>resize(zoom*1.5);
 byId('minus').onclick=()=>resize(zoom/1.5);
@@ -109,8 +112,6 @@ map.onpointercancel=map.onpointerup=e=>{
 function surface() {
   const on=surfaceControl.checked;
   byId('opacity-row').hidden=!on;
-  slider.min=on?10:100;
-  if(!on && (zoom<1 || center[0]<0 || center[0]>810 || center[1]<0 || center[1]>800)) resize(1,0,0,[405,400]);
   const image=byId('yuzey');
   if(!image) return;
   draw();
@@ -131,20 +132,65 @@ function apply(input) {
     if(layer) layer.style.display=input.checked?'':'none';
   }
 }
+function enableLayer(id) {
+  const input=document.querySelector('[data-layer~="'+id+'"]');
+  input.checked=true;
+  apply(input);
+}
+function fitBounds(x,y,width,height) {
+  const factor=.84*Math.min(map.clientWidth/width,map.clientHeight/height)/unit();
+  preset(factor,[x+width/2,y+height/2]);
+}
+function showAreas() {
+  fitBounds(-710,-440,1515,1360);
+}
+byId('both').onclick=()=>{
+  if(!document.querySelector('#mining input:checked')) enableLayer('pit');
+  enableLayer('sit');
+  showAreas();
+};
+byId('clearMine').onclick=()=>{
+  document.querySelectorAll('#mining input').forEach(input=>{
+    input.checked=false;
+    apply(input);
+  });
+  closeInfo();
+};
+byId('mouthView').onclick=()=>{
+  enableLayer('mouth');
+  preset(13,[748.78,752.91]);
+};
+document.querySelectorAll('[data-focus]').forEach(btn=>{
+  btn.onclick=()=>{
+    if(!atlas) return;
+    const id=btn.dataset.focus;
+    enableLayer(id);
+    const box=byId(id).getBBox();
+    const width=Math.max(65,box.width),height=Math.max(65,box.height);
+    fitBounds(box.x+(box.width-width)/2,box.y+(box.height-height)/2,width,height);
+  };
+});
+
 const inputs=document.querySelectorAll('[data-layer]');
-inputs.forEach(input => input.onchange=()=>{apply(input);closeInfo();});
+inputs.forEach(input => input.onchange=()=>{
+  apply(input);
+  closeInfo();
+  if(input.checked && input.closest('#mining')) showAreas();
+  if(input.checked && input.closest('#protection')) fitBounds(630,640,261,277);
+});
 async function loadPlan() {
-  const response=await fetch('kadiini.svg?v=3');
+  const response=await fetch('kadiini.svg?v=4');
   if(!response.ok) throw Error('SVG '+response.status);
   const svg=new DOMParser().parseFromString(await response.text(),'image/svg+xml').documentElement;
   if(svg.localName!=='svg') throw Error('SVG');
   wrapper.replaceChildren(document.importNode(svg,true));
   atlas=wrapper.querySelector('svg');
+  for(const mark of atlas.querySelectorAll('.surface-feature > *')) mark.classList.add('target');
   const sectors=byId('sektor_temsil').children;
   [...byId('sektor_sema').children].forEach((el,i)=>{
     el.querySelector('title').textContent=sectors[i].querySelector('title').textContent;
   });
-  for(const id of ['zon_model','istasyon','sektor_sema','sektor_temsil','BAT_istasyon','Ovaliptila_BAT','sondaj','giris']) {
+  for(const id of ['zon_model','istasyon','sektor_sema','sektor_temsil','BAT_istasyon','Ovaliptila_BAT','sondaj','giris','mouth']) {
     const group=byId(id);
     group.parentNode.append(group);
     for(const el of group.children) {
