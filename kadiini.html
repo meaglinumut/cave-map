@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kadıini Mağarası | BÜMAK Harita Arşivi</title>
+<link rel="stylesheet" href="sukirildigi.css">
+<style>
+*{box-sizing:border-box}
+body{color:#142b3d;overflow:hidden;font:15px "Courier New",monospace}
+#map-container{position:fixed;inset:0 0 0 273px;width:auto;height:auto;overscroll-behavior:contain;cursor:grab;touch-action:pinch-zoom}
+#map-wrapper{width:100%;height:100%;display:grid;place-items:center}
+#map-wrapper svg{width:100%;height:100%;display:block}
+#panel{width:253px;max-height:calc(100dvh - 66px);overflow:auto;font-size:14px;line-height:1.35}
+#panel label{cursor:pointer;margin:5px 0;display:flex;align-items:center;gap:3px}
+input{accent-color:#003366}
+h1{font-size:18px;margin:0 0 3px;color:#003366}
+p{margin:6px 0 10px}
+small{font-size:12px}
+button,summary{font:inherit;font-weight:bold;cursor:pointer}
+button{border:1px solid #526772;background:white;color:#003366;padding:6px 9px}
+button:hover,button:focus-visible{background:#003366;color:white}
+#zoom-panel{position:static;border:0;border-block:1px solid #aaa;margin:10px 0;padding:8px 0;display:flex;align-items:center;gap:5px;font-size:14px}
+#zoom-slider{width:107px}
+details{border-top:1px solid #bbb;padding-top:7px;margin-top:9px}
+summary{color:#003366}
+i{height:10px;width:10px;display:inline-block;border-radius:50%;margin-right:3px}
+#toggle{position:fixed;top:10px;left:155px;height:36px;z-index:1003}
+#info{position:fixed;right:12px;bottom:14px;background:#fff;border:1px solid #456;box-shadow:3px 3px #00336628;width:min(355px,94vw);max-height:43dvh;overflow:auto;padding:11px;z-index:1004}
+#info button{float:right;position:sticky;top:0}
+#record{white-space:pre-line;line-height:1.45;font-size:14px}
+#record::first-line{font-weight:bold;color:#003366}
+#north{position:fixed;right:18px;top:16px;text-align:center;font-weight:bold;pointer-events:none}
+#scale{position:fixed;right:16px;bottom:16px;border-bottom:4px solid #003366;background:#fffd;text-align:center;pointer-events:none}
+svg>g{pointer-events:none}
+svg .target{pointer-events:visiblePainted;cursor:pointer}
+.target:hover circle,.target:hover path{stroke:#ff6000}
+#note{position:fixed;left:290px;bottom:10px;background:#fffe;padding:5px;color:#345;pointer-events:none}
+@media(max-width:760px){#map-container{left:0}#note{display:none}#panel{max-height:calc(100dvh - 78px)}}
+</style>
+</head>
+<body>
+<a id="back-button" href="index.html">← Ana Menü</a>
+<button id="toggle" aria-controls="panel">Katmanlar</button>
+<main id="map-container" tabindex="0" aria-label="Kadıini Mağarası, sürükleyerek gezinin">
+<div id="map-wrapper">Plan yükleniyor…</div></main>
+<aside id="panel">
+<h1>Kadıini Mağarası</h1>
+<small>Oba, Alanya • Antalya<br>2.676 m uzunluk · 61 m derinlik</small>
+<p><button id="fit">Tüm plan</button> <button id="entry">Giriş</button></p>
+<div id="zoom-panel"><button id="minus" aria-label="Uzaklaştır">−</button>
+<input id="zoom-slider" aria-label="Yakınlaştırma" type="range" min="100" max="3200" value="100" step="10">
+<button id="plus" aria-label="Yakınlaştır">+</button><output id="zoom-value">100%</output></div>
+<label><input type="checkbox" checked data-layer="galeri">Döşeme</label>
+<label><input type="checkbox" checked data-layer="cizim_detayi">Duvarlar</label>
+<label><input type="checkbox" checked data-layer="renk_detayi Devam">Simgeler ve devamlar</label>
+<label><input type="checkbox" data-layer="plan_simgeleri">Simge bilgileri</label>
+<label><input type="checkbox" checked data-layer="olcum giris">Ölçüm hattı</label>
+<label><input type="checkbox" data-layer="istasyon">İstasyonlar</label>
+<label><input type="checkbox" checked data-layer="scale north">Ölçek ve kuzey</label>
+<details open><summary>Arkeoloji</summary>
+<label><input type="checkbox" checked data-layer="sektor_sema sektor_temsil"><i style="background:#ab393b"></i>Sektörler</label>
+<label><input type="checkbox" data-layer="Demir_Sekil18">Kullanım alanları</label>
+<label><input type="checkbox" data-layer="sondaj">Kökten kazı yeri</label>
+<small><i style="background:#ab393b"></i>Nekropol <i style="background:#b86b0b"></i>Tören <i style="background:#007762"></i>Yaşam<br>Sektörler şematiktir. Katalog için sektöre tıklayın.</small>
+</details>
+<details open><summary>Biyoloji</summary>
+<label><input type="checkbox" data-layer="BAT_istasyon"><i style="background:#693aa2"></i>BAT istasyonları</label>
+<label><input type="checkbox" data-layer="Ovaliptila_BAT"><i style="background:#b32070"></i><em>Ovaliptila alanya</em></label>
+<label><input type="checkbox" data-layer="zon_model">Ekolojik zonlar</label>
+<small><i style="background:#e5961e"></i>Giriş <i style="background:#049785"></i>Alacakaranlık <i style="background:#405da9"></i>Karanlık<br>BAT eşleştirmeleri istasyon numarasına dayanır. Zonlar yaklaşıktır.</small>
+</details>
+<details><summary>Kaynaklar ve notlar</summary>
+<p>AKÜMAK, Eylül 2020. Çizim Deniz Can Çay. Girişte E. Gilli, E. Tok ve A. Yamaç’ın 2015 planından yararlanılmıştır.</p>
+<p>G. Demir (2024), Hacettepe Üniversitesi, yüksek lisans tezi. Şekil 3 ve 18, Tablo 1 ve 3, katalog. Sektörler tekil buluntu konumlarını göstermez.</p>
+<p>BAT (2017) ara raporu ve <a href="https://doi.org/10.16970/entoted.770018">Aydın ve Şen (2020)</a>, Şekil 2 ve Tablo 5. Eski plandaki 1.700–1.800 m kaydı güncel istasyonlarla eşleştirilemedi. Tür katmanı 19 BAT istasyonunu gösterir.</p>
+<p>WGS 84 / UTM 36N • Grid kuzeyi. Çizim ve ölçüm hatları yer yer ayrışır.</p>
+</details>
+</aside>
+<div id="north">K<br>▲</div><div id="scale"></div>
+<small id="note">Sürükle · Tekerlekle yakınlaştır · Noktaya tıkla</small>
+<section id="info" hidden aria-live="polite"><button aria-label="Bilgiyi kapat">×</button><div id="record"></div></section>
+<script src="kadiini.js"></script>
+</body></html>
