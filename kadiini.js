@@ -62,11 +62,9 @@ function visibleAnchor(key, W, H, px) {
 }
 function renderNames() {
   const active=Object.keys(areaNames).filter(k=>byId(k).style.display!=='none' && !['galeri','mouth'].includes(k));
-  const px=unit()*zoom, regional=active.length>0 && px<1.35;
-  atlas.classList.toggle('regional',regional);
+  const px=unit()*zoom;
   byId('hatch').setAttribute('patternTransform','scale('+(1/px)+') rotate(45)');
   if(!byId('names').checked || !active.length) {labelSVG.replaceChildren();return;}
-  if(regional) for(const k of ['galeri','mouth']) if(byId(k).style.display!=='none')active.push(k);
   const W=map.clientWidth,H=map.clientHeight,small=W<650;
   const size=small?11:14,lineHeight=small?13:16,margin=7;
   metrics.font=size+'px Arial';
@@ -243,8 +241,9 @@ function showAreas() {
 }
 byId('both').onclick=()=>{
   if(!atlas)return;
-  const selected=['damage','existing','extra','huib','har','sit','galeri','olcum','giris','yuzey'];
+  const selected=['damage','existing','extra','huib','har','sit','yuzey'];
   for(const input of inputs) {
+    if(!input.closest('#mining, #protection') && input!==surfaceControl) continue;
     input.checked=selected.includes(input.dataset.layer.split(' ')[0]);
     apply(input);
   }
