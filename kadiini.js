@@ -44,6 +44,22 @@ const areaNames = {
 };
 const labelSVG=byId('mapLabels');
 const metrics=document.createElement('canvas').getContext('2d');
+// Keep callouts attached to visible portions of the plan polygons on zoom.
+function visibleAnchor(key, W, H, px) {
+  if (['galeri','mouth','research'].includes(key)) return null;
+  const path=byId(key).querySelector('path');
+  if (!path || !path.isPointInFill) return null;
+  const box=path.getBBox();
+  const left=Math.max(box.x,center[0]-W/2/px), right=Math.min(box.x+box.width,center[0]+W/2/px);
+  const top=Math.max(box.y,center[1]-H/2/px), bottom=Math.min(box.y+box.height,center[1]+H/2/px);
+  if (right<=left || bottom<=top) return null;
+  const order=[.5,.25,.75,.125,.875,0,1,.375,.625];
+  for(const u of order) for(const v of order) {
+    const point=atlas.createSVGPoint(); point.x=left+(right-left)*u; point.y=top+(bottom-top)*v;
+    if(path.isPointInFill(point)) return [W/2+(point.x-center[0])*px,H/2+(point.y-center[1])*px];
+  }
+  return null;
+}
 function renderNames() {
   const active=Object.keys(areaNames).filter(k=>byId(k).style.display!=='none' && !['galeri','mouth'].includes(k));
   const px=unit()*zoom, regional=active.length>0 && px<1.35;
@@ -59,8 +75,12 @@ function renderNames() {
   const top=compact.matches?55:margin, bottom=H-42;
   for(const key of active) {
     const [name,value,X,Y,dx,dy]=areaNames[key];
-    const x=W/2+(X-center[0])*px, y=H/2+(Y-center[1])*px;
-    if(x<0||x>W||y<0||y>H)continue;
+    let x=W/2+(X-center[0])*px, y=H/2+(Y-center[1])*px;
+    if(x<0||x>W||y<0||y>H) {
+      const anchor=visibleAnchor(key,W,H,px);
+      if(!anchor) continue;
+      [x,y]=anchor;
+    }
     const w=Math.ceil(metrics.measureText(name).width)+14,h=(value?2:1)*lineHeight+8;
     const offset=(n,m)=>Math.sign(n)*clamp(Math.abs(n)*px,m,small?100:204);
     const tx=x+offset(dx,w/2+14),ty=y+offset(dy,h/2+12);
@@ -84,6 +104,7 @@ function renderNames() {
   }
   labelSVG.innerHTML=lines.join('')+boxes.join('');
 }
+byId('names').checked=true;
 byId('names').onchange=draw;
 
 function draw() {
@@ -292,7 +313,9 @@ async function loadPlan() {
   }
   inputs.forEach(apply);
   if(location.hash==='#karanlik-zon') locateDark();
-  if(location.hash==='#maden') byId('both').click();
+  else if(location.hash==='#maden') byId('both').click();
+  else if(document.querySelector('#mining input:checked')) showAreas();
+  else if(document.querySelector('#protection input:checked')) fitBounds(584,610,295,341);
   draw();
 }
-loadPlan().catch(()=>{wrapper.textContent='Plan açılamadı. Sayfayı yenileyin.';});
+loadPlan().catch(err=>{console.error(err.stack);wrapper.textContent='Plan açılamadı. Sayfayı yenileyin.';});
