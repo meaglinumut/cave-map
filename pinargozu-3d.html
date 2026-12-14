@@ -54,6 +54,8 @@ nav [aria-pressed=true]{color:#143852;background:white!important;border-color:#1
 #tools button{height:35px;min-height:35px;width:34px}
 #tip{bottom:75px;left:12px}
 #scale{white-space:nowrap}
+#attribution{position:fixed;right:14px;bottom:64px;color:#344c5a;background:#ffffffdf;border:1px solid #d3dde3;padding:4px 7px;font-size:10px;z-index:2}
+#attribution a{min-height:0;padding:0;border-radius:0;color:inherit;text-decoration:underline}
 #load{position:fixed;top:80px;left:20px;background:#fff;padding:8px}
 #profileNote{position:fixed;top:86px;left:16px;font-size:12px;color:#365770}
 @media(min-width:1001px){
@@ -93,7 +95,7 @@ body.open #profileNote{top:87px}
 @media(max-width:930px){#surface{left:auto;right:66px;top:82px}#quick{max-width:48%}}
 @media(max-width:430px){nav button{font-size:11px;padding:0 4px}}
 </style>
-<div hidden id="load">Uydu yükleniyor…</div><main><canvas id="under"></canvas><canvas id="land"></canvas><canvas id="ink" tabindex="0" aria-label="3B harita. Ok tuşlarıyla döndürün, artı ve eksiyle yakınlaştırın."></canvas></main><div id="profileNote" hidden>G → K · Yatay izdüşüm (m) · Kot (m) · 1:1</div>
+<div hidden id="load">Uydu yükleniyor…</div><main><canvas id="under"></canvas><canvas id="land"></canvas><canvas id="ink" tabindex="0" aria-label="3B harita. Ok tuşlarıyla döndürün, artı ve eksiyle yakınlaştırın."></canvas></main><div id="profileNote" hidden>G → K · Yatay izdüşüm (m) · Kot (m) · 1:1</div><div id="attribution" hidden>Sources: <a href="https://www.esri.com/" target="_blank" rel="noopener">Esri</a>, DigitalGlobe, GeoEye, i-cubed, USDA FSA, USGS, AEX, Getmapping, Aerogrid, IGN, IGP, swisstopo, GIS User Community</div>
 <header><div class="row"><a href="index.html" class="glass icon" aria-label="Ana sayfa" data-icon="back"></a><div><h1>Pınargözü <span>3D</span></h1><small>Dedegöl Dağı · Isparta</small></div></div>
 <div class="row"><button class="glass" id="layers" data-icon="layers" aria-label="Katmanlar" aria-expanded="false"><span class="wide">Katmanlar</span></button><button class="glass icon" id="info" aria-label="Bilgi" data-icon="info"></button></div></header><button id="quick">Kollar</button><div id="surface" role="group" aria-label="Yüzey görünümü"></div>
 <button id="compass" title="Kuzeye dön">K<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="19" stroke="#ffffff52"/><g id="needle" stroke="none"><path d="M20 4L14 22L20 19L26 22Z" fill="#ffbc67"/><path d="M20 36L14 22L20 19L26 22Z" fill="#9eb3ba"/></g></svg></button>

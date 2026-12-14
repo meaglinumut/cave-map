@@ -127,22 +127,49 @@ for(const [k,label,color,start,type] of layers){
  row.onclick=()=>{
   if((k==='sat'||k==='dem')&&view?.mode==='side'){
    preset('iso');
-   if(on[k])return;
+
   }
   if(!['dem','sat','contour'].includes(k)&&!$('cave').checked){$('cave').checked=true;on[k]=true}else on[k]=!on[k];
   
   
   sync();select(-1);
+  if(k==='sat'&&on.sat&&!satellite)loadSatellite();
  };
  if(k==='dem'||k==='sat'){
    row.textContent=label;$('surface').append(row);
   }else $('options').append(row);
 }
 $('cave').onchange=$('xray').onchange=()=>{sync();select(-1)};sync();
-if(pin){
- const image=new Image();
- image.onload=()=>{satellite=document.createElement('canvas');satellite.width=image.naturalWidth;satellite.height=image.naturalHeight;satellite.getContext('2d').drawImage(image,0,0);draw()};
- image.src='pinargozu-uydu.webp';
+let satelliteLoading=false;
+async function loadSatellite(){
+ if(satellite||satelliteLoading)return;
+ satelliteLoading=true;
+ try{
+  const z=15,n=2**z,tileSize=256,R=6378137,lat0=37.695301*pi/180,lon0=31.309103*pi/180;
+  const corners=[[west,north],[west+spanX,north],[west,north-spanY],[west+spanX,north-spanY]];
+  const world=corners.map(([x,y])=>{
+   const rho=Math.hypot(x,y),c=rho/R;
+   const lat=Math.asin(Math.cos(c)*Math.sin(lat0)+(y*Math.sin(c)*Math.cos(lat0))/rho);
+   const lon=lon0+Math.atan2(x*Math.sin(c),rho*Math.cos(lat0)*Math.cos(c)-y*Math.sin(lat0)*Math.sin(c));
+   return [(lon/(2*pi)+.5)*n*tileSize,(.5-Math.asinh(Math.tan(lat))/ (2*pi))*n*tileSize];
+  });
+  const minX=Math.min(...world.map(p=>p[0])),maxX=Math.max(...world.map(p=>p[0]));
+  const minY=Math.min(...world.map(p=>p[1])),maxY=Math.max(...world.map(p=>p[1]));
+  const x0=Math.floor(minX/tileSize),x1=Math.floor((maxX-1)/tileSize),y0=Math.floor(minY/tileSize),y1=Math.floor((maxY-1)/tileSize);
+  const canvas=document.createElement('canvas');canvas.width=Math.ceil(maxX-minX);canvas.height=Math.ceil(maxY-minY);
+  const g=canvas.getContext('2d',{willReadFrequently:true});
+  const jobs=[];
+  for(let ty=y0;ty<=y1;ty++)for(let tx=x0;tx<=x1;tx++)jobs.push(new Promise((resolve,reject)=>{
+   const img=new Image();img.crossOrigin='anonymous';
+   img.onload=()=>{g.drawImage(img,tx*tileSize-minX,ty*tileSize-minY);resolve()};
+   img.onerror=()=>reject(Error('Uydu karosu yüklenemedi'));
+   img.src=`https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${ty}/${tx}`;
+  }));
+  await Promise.all(jobs);satellite=canvas;$('attribution').hidden=false;draw();
+ }catch(err){
+  console.error(err);on.sat=false;sync();$('msg').textContent='Uydu servisine bağlanılamadı.';$('msg').hidden=false;
+  setTimeout(()=>{if($('msg').textContent==='Uydu servisine bağlanılamadı.')$('msg').hidden=true},3500);
+ }finally{satelliteLoading=false}
 }
 function caveEnabled(){return $('cave').checked}
 function visibleCave(){return $('cave').checked&&(view.mode==='side'||$('xray').checked||!(on.dem)||Number($('opacity').value)<100)}
@@ -208,7 +235,7 @@ function initLand(){
   gl.uniform3fv(loc('center'),center);gl.uniform3f(loc('right'),2*c*z/W,2*s*z/W,0);
   gl.uniform3f(loc('up'),-2*s*t*z/H,2*c*t*z/H,2*u*z/H);
   gl.uniform3f(loc('depth'),-s*u/5000,c*u/5000,-t/5000);gl.uniform2f(loc('pan'),2*x/W,-2*y/H);
-  gl.uniform1f(loc('sat'),on.sat?1.:0.);gl.uniform1f(loc('contour'),+on.contour);gl.uniform1f(loc('width'),1.3/z);
+  gl.uniform1f(loc('sat'),on.sat&&satellite?1.:0.);gl.uniform1f(loc('contour'),+on.contour);gl.uniform1f(loc('width'),1.3/z);
   gl.drawElements(gl.TRIANGLES,indices.length,gl.UNSIGNED_SHORT,0);
  };
 }
@@ -280,6 +307,7 @@ function render(){
  if(cover)terrain(cam);
  $('xray').disabled=profile||!caveEnabled();
  $('profileNote').hidden=!profile;
+ $('attribution').hidden=!(on.sat&&satellite);
  if(profile)$('profileNote').textContent='G → K'+' · Girişten yatay uzaklık (m) · Kot (m) · 1:1';
  $('compass').hidden=profile;
  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);ctx.lineCap=ctx.lineJoin='round';
