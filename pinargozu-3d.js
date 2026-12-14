@@ -15,7 +15,7 @@ const pin=true;
 const [cols,rows,west,north,spanX,spanY,minZ,rangeZ]=[226,180,-3610,1170,5500,5480,1458,1529];
 const layers=[
  ['model','Wallshot hacim modeli','#af652e',true],[1,'Ölçüm hatları','#143f5b',true],[2,'İstasyonlar','#143f5b',false,'dot'],[3,'Giriş (G:0)','#bf371e',true,'dot'],['places','Önemli noktalar','#713226',false,'dot'],['walls','Duvar atışları','#886354',false,'dash'],['ends','Duvar noktaları','#72422b',false,'dot'],
- ['dem','Rölyef','#866e4a',true,'ramp'],['contour','Eşyükselti eğrileri · 50 m','#756853',false,'dash']
+ ['dem','Rölyef','#866e4a',true,'ramp'],['sat','Uydu görüntüsü','#537b88',false],['contour','Eşyükselti eğrileri · 50 m','#756853',false,'dash']
 ];
 const on={};
 const branchNames=['Giriş – Plaj','Plaj – Çöl','Yan kollar','18 m çıkışı – ayrım','Romen Kolu','Türk Kolu','Ana Kol','Kristal Kol'];
@@ -139,6 +139,11 @@ for(const [k,label,color,start,type] of layers){
   }else $('options').append(row);
 }
 $('cave').onchange=$('xray').onchange=()=>{sync();select(-1)};sync();
+if(pin){
+ const image=new Image();
+ image.onload=()=>{satellite=document.createElement('canvas');satellite.width=image.naturalWidth;satellite.height=image.naturalHeight;satellite.getContext('2d').drawImage(image,0,0);draw()};
+ image.src='pinargozu-uydu.webp';
+}
 function caveEnabled(){return $('cave').checked}
 function visibleCave(){return $('cave').checked&&(view.mode==='side'||$('xray').checked||!(on.dem)||Number($('opacity').value)<100)}
 function initLand(){
@@ -196,13 +201,14 @@ function initLand(){
  const loc=k=>gl.getUniformLocation(prog,k);gl.enable(gl.DEPTH_TEST);
  return ({c,s,t,u,z,x,y,center})=>{
   if(satellite&&!uploaded){
+   gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);
    gl.texImage2D(tex,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,satellite);uploaded=true;
   }
   gl.viewport(0,0,land.width,land.height);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   gl.uniform3fv(loc('center'),center);gl.uniform3f(loc('right'),2*c*z/W,2*s*z/W,0);
   gl.uniform3f(loc('up'),-2*s*t*z/H,2*c*t*z/H,2*u*z/H);
   gl.uniform3f(loc('depth'),-s*u/5000,c*u/5000,-t/5000);gl.uniform2f(loc('pan'),2*x/W,-2*y/H);
-  gl.uniform1f(loc('sat'),0);gl.uniform1f(loc('contour'),+on.contour);gl.uniform1f(loc('width'),1.3/z);
+  gl.uniform1f(loc('sat'),on.sat?1.:0.);gl.uniform1f(loc('contour'),+on.contour);gl.uniform1f(loc('width'),1.3/z);
   gl.drawElements(gl.TRIANGLES,indices.length,gl.UNSIGNED_SHORT,0);
  };
 }
