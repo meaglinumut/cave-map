@@ -115,7 +115,7 @@ function motion(){
 function sync(){
  for(const [k] of layers){
   const row=$('row'+k);
-  row.setAttribute('aria-pressed',String(Boolean(on[k]&&(k==='dem'||k==='contour'||$('cave').checked))));
+  row.setAttribute('aria-pressed',String(Boolean(on[k]&&(k==='dem'||k==='sat'||k==='contour'||$('cave').checked))));
  }
  $('xray').disabled=!$('cave').checked;
 }
@@ -129,7 +129,7 @@ for(const [k,label,color,start,type] of layers){
    preset('iso');
    if(on[k])return;
   }
-  if((k!=='dem'&&k!=='contour')&&!$('cave').checked){$('cave').checked=true;on[k]=true}else on[k]=!on[k];
+  if(!['dem','sat','contour'].includes(k)&&!$('cave').checked){$('cave').checked=true;on[k]=true}else on[k]=!on[k];
   
   
   sync();select(-1);
