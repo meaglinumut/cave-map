@@ -11,18 +11,25 @@ let hover=-1;
 let ctx=canvas.getContext('2d'),satellite,loading=false;
 const under=$('under'),back=under.getContext('2d'),front=ctx;
 const palette=[[161,105,40],[189,146,90],[214,189,141],[237,234,194],[181,200,184],[121,167,172],[40,135,161]];
-const layers=[
+const dog=document.documentElement.dataset.plan==='kopek';
+const [cols,rows,west,north,spanX,spanY,minZ,rangeZ,texW,texH]=dog?
+ [185,105,-1583.04,684.87,1844.75,1048.35,2548,409,4638,2646]:
+ [104,61,-1958.985,1362.689,2560.603,1849.724,83,631,6400,4608];
+const layers=dog?[
+ ['model','V3 hacim modeli','#af652e',true],[1,'Mağara: ölçüm hatları','#143f5b',true],[6,'Ana ölçüm hattı','#e17828',false,'dash'],[2,'İstasyonlar','#143f5b',false,'dot'],[3,'Giriş (0)','#bf371e',true,'dot'],[4,'En düşük istasyon (46)','#137768',true,'dot'],[5,'İstasyon 46 DEM farkı','#137768',false,'dash'],
+ ['dem','Rölyef','#866e4a',true,'ramp'],['sat','Uydu','#637348'],['contour','Eşyükselti eğrileri · 50 m','#756853',false,'dash']
+]:[
  [1,'Mağara: ölçüm hatları','#143f5b',true],[2,'İstasyonlar','#143f5b',false,'dot'],[3,'Giriş (0)','#bf371e',true,'dot'],[4,'Uzak uç (170/171)','#137768',true,'dot'],[5,'Uzak uç DEM farkı','#137768',true,'dash'],
- ['dem','Rölyef','#866e4a',true,'ramp'],['sat','Uydu görüntüsü','#637348'],['contour','Eşyükselti eğrileri · 50 m','#756853',false,'dash'],[21,'Akarsular','#2086bf'],
- [10,'Aktif kazı alanı | 7,42 ha','#f5572b',false,'',11],[7,'Ocak alanı (planlanan kazı) | 40,16 ha','#d82823',false,'',8],[31,'Mevcut ÇED alanı (2019) | 15,29 ha','#b96d00'],[12,'İlave ÇED alanı | 26,07 ha','#951737'],[13,'2019 I. derece arkeolojik sit alanı','#047fa2',false,'',14],[16,'HÜİB sınırı | 53,66 ha','#654080'],[17,'Toplam ÇED alanı | 41,36 ha','#b03087'],[18,'Komşu ihale alanı | 3482409/1','#7544d0',false,'',19],[35,'Kırma-eleme tesisi | 0,55 ha','#16786e'],[36,'Bitkisel toprak deposu | 0,08 ha','#765a24'],[37,'Ürün stok alanı | 0,54 ha','#d79a00'],[38,'Şantiye | 0,03 ha','#483f89']];
+ ['dem','Rölyef','#866e4a',true,'ramp'],['sat','Uydu','#637348'],['contour','Eşyükselti eğrileri · 50 m','#756853',false,'dash'],[21,'Akarsular','#2086bf'],
+ [10,'Aktif kazı alanı | 7,42 ha','#f5572b',false,'',11],[7,'Ocak alanı (planlanan kazı) | 40,16 ha','#d82823',false,'',8],[31,'Mevcut ÇED alanı (2019) | 15,29 ha','#b96d00'],[12,'İlave ÇED alanı | 26,07 ha','#951737'],[13,'2019 I. derece arkeolojik sit alanı','#047fa2',false,'',14],[16,'HÜİB sınırı | 53,66 ha','#654080'],[17,'Toplam ÇED alanı | 41,36 ha','#b03087'],[18,'Komşu ihale alanı | 3482409/1','#7544d0',false,'',19]];
 const on={};
 async function loadSat(){
  if(loading||satellite)return;
  loading=true;$('load').hidden=false;$('load').textContent='Uydu yükleniyor…';
  try{
-  const im=await Promise.all([0,1,2,3].map(async i=>{const img=new Image();img.src='kad-uydu-'+i+'.webp';await img.decode();return img}));
-  const gl=land.getContext('webgl'),small=!gl||gl.getParameter(gl.MAX_TEXTURE_SIZE)<6400||navigator.deviceMemory<=2;
-  const out=document.createElement('canvas');out.width=small?3200:6400;out.height=small?2304:4608;
+  const im=await Promise.all([0,1,2,3].map(async i=>{const img=new Image();img.src=(dog?'kopek-uydu-':'kad-uydu-')+i+'.webp';await img.decode();return img}));
+  const gl=land.getContext('webgl'),small=!gl||gl.getParameter(gl.MAX_TEXTURE_SIZE)<texW||navigator.deviceMemory<=2;
+  const out=document.createElement('canvas');out.width=small?Math.floor(texW/2):texW;out.height=small?Math.floor(texH/2):texH;
   const g=out.getContext('2d'),w=out.width/2,h=out.height/2;
   im.forEach((img,i)=>g.drawImage(img,(i%2)*w,(i>>1)*h,w,h));
   satellite=out;$('load').hidden=true;draw();
@@ -32,7 +39,7 @@ async function loadSat(){
 function sync(){
  for(const [k] of layers){
   const row=$('row'+k);
-  row.setAttribute('aria-pressed',String(Boolean(on[k]&&(k>5||typeof k==='string'||$('cave').checked))));
+  row.setAttribute('aria-pressed',String(Boolean(on[k]&&(k>6||typeof k==='string'&&k!=='model'||$('cave').checked))));
  }
  $('xray').disabled=!$('cave').checked;
 }
@@ -42,12 +49,18 @@ for(const [k,label,color,start,type] of layers){
  if(k==='dem'||k===10)$('options').insertAdjacentHTML('beforeend','<hr>');
  row.innerHTML='<i class="'+(type||'')+'" style="--swatch:'+color+'"></i>'+label;
  row.onclick=()=>{
-  if(k<=5&&!$('cave').checked){$('cave').checked=true;on[k]=true}else on[k]=!on[k];
+  if((k==='sat'||k==='dem')&&view?.mode==='side'){
+   preset('iso');
+   if(on[k])return;
+  }
+  if((k<=6||k==='model')&&!$('cave').checked){$('cave').checked=true;on[k]=true}else on[k]=!on[k];
   if(k==='sat'){on.dem=!on.sat;if(on.sat)loadSat()}
   if(k==='dem'&&on.dem)on.sat=false;
   sync();select(-1);
  };
- $('options').append(row);
+ if(k==='dem'||k==='sat'){
+   row.textContent=label;$('surface').append(row);
+  }else $('options').append(row);
 }
 $('cave').onchange=$('xray').onchange=()=>{sync();select(-1)};sync();
 function caveEnabled(){return $('cave').checked}
@@ -57,9 +70,9 @@ function initLand(){
  const pts=D[0],indices=[],vertices=[];
  // DEM rows run from north to south. Average adjacent gradients for hill shading.
  for(let i=0;i<pts.length;i++){
-  const a=i%104,b=Math.floor(i/104),p=pts[i],l=pts[a?i-1:i],r=pts[a<103?i+1:i],u=pts[b?i-104:i],v=pts[b<60?i+104:i];
-  vertices.push(...p,(l[2]-r[2])/(r[0]-l[0]),(v[2]-u[2])/(u[1]-v[1]),1,(p[0]+1958.985)/2560.603,(1362.689-p[1])/1849.724);
-  if(a<103&&b<60)indices.push(i,i+1,i+105,i,i+105,i+104);
+  const a=i%cols,b=Math.floor(i/cols),p=pts[i],l=pts[a?i-1:i],r=pts[a<cols-1?i+1:i],u=pts[b?i-cols:i],v=pts[b<rows-1?i+cols:i];
+  vertices.push(...p,(l[2]-r[2])/(r[0]-l[0]),(v[2]-u[2])/(u[1]-v[1]),1,(p[0]-west)/spanX,(north-p[1])/spanY);
+  if(a<cols-1&&b<rows-1)indices.push(i,i+1,i+cols+1,i,i+cols+1,i+cols);
  }
  let uploaded=false;
  if(!gl)return fallback(pts,indices);
@@ -79,7 +92,7 @@ function initLand(){
  void main(){
  vec3 normal=normalize(N);
  float light=dot(normal,normalize(vec3(-.65,.32,.78)));
- float r=clamp((h-83.)/631.,0.,1.)*6.;
+ float r=clamp((h-${minZ}.)/${rangeZ}.,0.,1.)*6.;
  vec3 base=mix(vec3(161.,105.,40.),vec3(189.,146.,90.),min(r,1.));
  base=mix(base,vec3(214.,189.,141.),clamp(r-1.,0.,1.));
  base=mix(base,vec3(237.,234.,194.),clamp(r-2.,0.,1.));
@@ -134,7 +147,7 @@ function fallback(pts,idx){
    const l=Math.max(0,Math.floor(Math.min(x,X,U))),r=Math.min(w,Math.ceil(Math.max(x,X,U)));
    const top=Math.max(0,Math.floor(Math.min(y,Y,V))),bottom=Math.min(h,Math.ceil(Math.max(y,Y,V)));
    const A=pts[a],B=pts[b],C=pts[j];
-   const slopeX=(pts[a+1][2]-A[2])/25,slopeY=(A[2]-pts[a+104][2])/31;
+   const slopeX=(pts[a+1][2]-A[2])/25,slopeY=(A[2]-pts[a+cols][2])/31;
    const light=.64+.52*(.65*slopeX-.32*slopeY+.78)/Math.hypot(1,slopeX,slopeY);
    for(let v=top;v<bottom;v++)for(let q=l;q<r;q++){
     const f=((q+.5-x)*(V-y)-(v+.5-y)*(U-x))/det;
@@ -143,12 +156,12 @@ function fallback(pts,idx){
     const k=v*w+q,d=n*order[a]+f*order[b]+m*order[j];
     if(d<depth[k])continue;
     depth[k]=d;
-    const height=n*A[2]+f*B[2]+m*C[2],val=clamp((height-83)*6/631,0,6),p=Math.min(5,Math.floor(val));
+    const height=n*A[2]+f*B[2]+m*C[2],val=clamp((height-minZ)*6/rangeZ,0,6),p=Math.min(5,Math.floor(val));
     const line=on.contour&&Math.abs(height-Math.round(height/50)*50)<.26/z?.25:0;
     let src=-1;
     if(on.sat&&pixels){
-     const sx=clamp(Math.floor((n*A[0]+f*B[0]+m*C[0]+1958.985)*satellite.width/2560.603),0,satellite.width-1);
-     const sy=clamp(Math.floor((1362.689-n*A[1]-f*B[1]-m*C[1])*satellite.height/1849.724),0,satellite.height-1);
+     const sx=clamp(Math.floor((n*A[0]+f*B[0]+m*C[0]-west)*satellite.width/spanX),0,satellite.width-1);
+     const sy=clamp(Math.floor((north-n*A[1]-f*B[1]-m*C[1])*satellite.height/spanY),0,satellite.height-1);
      src=4*(sy*satellite.width+sx);
     }
     for(let t=0;t<3;t++){
@@ -185,7 +198,7 @@ function render(){
  if(cover)terrain(cam);
  $('xray').disabled=profile||!caveEnabled();
  $('profileNote').hidden=!profile;
- if(profile)$('profileNote').textContent='KB → GD · Girişten yatay uzaklık (m) · Kot (m) · 1:1';
+ if(profile)$('profileNote').textContent=(dog?'BKB → DGD':'KB → GD')+' · Girişten yatay uzaklık (m) · Kot (m) · 1:1';
  $('compass').hidden=profile;
  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);ctx.lineCap=ctx.lineJoin='round';
  const stroke=(col,w,dash=[])=>{ctx.setLineDash(dash);ctx.lineWidth=w;ctx.strokeStyle=col;ctx.stroke();ctx.setLineDash([])};
@@ -210,22 +223,22 @@ function render(){
  }
  const cave=$('cave').checked;
  if(profile){
-  const x0=P(D[3][0])[0],base=P([0,0,0])[1],step=z<.35?200:z<.9?100:z<2?50:10;
+  const x0=P(D[3][0])[0],floor=dog?2580:0,base=P([0,0,floor])[1],step=dog?(z<2?50:z<5?20:z<12?10:5):z<.35?200:z<.9?100:z<2?50:10;
   ctx.font='11px Arial';ctx.fillStyle='#4d6274';
-  for(let h=0;h<=800;h+=step){
-   const y=base-h*z;if(y<44||y>H-36)continue;
+  for(let h=floor;h<=(dog?3000:800);h+=step){
+   const y=base-(h-floor)*z;if(y<44||y>H-36)continue;
    ctx.beginPath();ctx.moveTo(41,y);ctx.lineTo(W-35,y);stroke('#dbe2e5',1);
    ctx.fillText(h,9,y+4);
   }
-  for(let dist=0;dist<=1020;dist+=step){
-   const x=x0-dist*z;if(x<39||x>W-25)continue;
+  for(let dist=0;dist<=(dog?100:1020);dist+=step){
+   const x=x0+(dog?1:-1)*dist*z;if(x<39||x>W-25)continue;
    ctx.beginPath();ctx.moveTo(x,42);ctx.lineTo(x,Math.min(H-30,base));stroke('#dbe2e5',1,[3,4]);
    ctx.fillText(dist,x-6,Math.min(H-13,base+35));
   }
   if(on.dem||on.sat){
    const heights=new Map(D[2].map((p,i)=>[p.join(),D.stations[i][1]]));
    const surface=D[1].map(p=>p?[p[0],p[1],heights.get(p.join())]:null);
-   const tint=ctx.createLinearGradient(0,base-520*z,0,base);
+   const tint=ctx.createLinearGradient(0,base-(dog?180:520)*z,0,base);
    tint.addColorStop(0,'#80b8be88');tint.addColorStop(.55,'#e8dcb486');tint.addColorStop(1,'#c485471e');
    ctx.beginPath();
    for(let i=0;i<surface.length-1;i+=3){
@@ -238,17 +251,19 @@ function render(){
  const behind=!profile&&!$('xray').checked&&cover>0;
  if(behind)ctx=back;
  if(cave){
+  if(on.model&&volume)volume(cam);
   if(on[5]&&cam.u>.16&&(!behind||cover<1)){
    path(D[5]);stroke('#137768',1.8,[5,4]);dot(D[5][1],'#137768',3);
-   tag(D[5][1],'Örtü  ·  427,21 m',profile&&W<700?30:0,-24,'#137768');
+   tag(D[5][1],'Örtü  ·  '+fmt(D[5][1][2]-D[5][0][2])+' m',profile&&W<700?30:0,-24,'#137768');
   }
   if(on[1]){path(D[1]);stroke('#ffffffce',5);stroke('#143f5b',2.8)}
+  if(on[6]){path(D[6]);stroke('#e17828',2.5,[5,4])}
   if(on[2])for(const p of D[2]){dot(p,'white',2.8);dot(p,'#143f5b',1.7)}
   for(const i of [4,3]){
    if(!on[i])continue;
    if(i===3)ctx=front;
    const p=D[i][0],col=i===3?'#bf371e':'#137768';
-   if(i===3||!behind||cover<1)tag(p,i===3?'Giriş':'Uzak uç',profile?(W<700?(i===3?-20:14):0):i===3?28:-30,profile?20:26,col);
+   if(i===3||!behind||cover<1)tag(p,i===3?'Giriş':dog?'İst. 46':'Uzak uç',dog?(i===3?-36:36):profile?(W<700?(i===3?-20:14):0):i===3?28:-30,dog&&i===3?-25:profile?20:26,col);
    dot(p,'white',6);dot(p,col,4);
   }
   ctx=front;
@@ -270,7 +285,7 @@ function render(){
 }
 function setMode(mode){
  view.mode=mode;
- for(const k of ['iso','topview','side'])$(k).setAttribute('aria-pressed',String(k===mode));
+ for(const k of (dog?['iso','topview','side','area']:['iso','topview','side']))$(k).setAttribute('aria-pressed',String(k===mode));
 }
 function animate(target){
  cancelAnimationFrame(animation);
@@ -285,7 +300,11 @@ function animate(target){
 function preset(mode,instant=false){
  if(!D)return;
  const side=mode==='side',top=mode==='topview',mobile=W<700;
- const target={a:side?-.771:top?0:mobile?.30:-.38,e:side?0:top?pi/2:.60,
+ const target=dog?{
+  a:side?-.42:top?0:mode==='area'?-.22:-.52,e:side?0:top?pi/2:mode==='area'?.84:.36,
+  zoom:mode==='area'?Math.min(W/2210,H/1420):side?Math.min(W/168,H/224):top?Math.min(W/180,H/140):Math.min(W/195,H/245),
+  center:mode==='area'?[-655,155,2750]:top?[42,-17,2745]:[42,-17,2684],x:0,y:0
+ }:{a:side?-.771:top?0:mobile?.30:-.38,e:side?0:top?pi/2:.60,
  zoom:side?Math.min(W/(mobile?1630:1270),H/880):top?Math.min(W/(mobile?2110:2040),H/1920):mobile?Math.min(W/1330,H/1510):Math.min(W/3080,H/1920),
  center:side?[-360,350,284]:top?[-593,499,240]:mobile?[-397,360,249]:[-678,437,309],x:0,y:0};
  if(instant||!view||!land.getContext("webgl")){cancelAnimationFrame(animation);view=target;draw()}else animate(target);
@@ -303,7 +322,7 @@ $('info').onclick=()=>$('help').showModal();$('help').querySelector('button').on
 $('tip').querySelector('button').onclick=()=>select(-1);
 if(!document.fullscreenEnabled)$('full').hidden=true;
 $('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
-for(const k of ['iso','topview','side'])$(k).onclick=()=>preset(k);
+for(const k of (dog?['iso','topview','side','area']:['iso','topview','side']))$(k).onclick=()=>preset(k);
 $('home').onclick=()=>preset('iso');
 $('compass').onclick=()=>{if(view){setMode('');animate({a:0,e:Math.max(view.e,.5)})}};
 function zoom(f,x=W/2,y=H/2){
@@ -329,7 +348,7 @@ function orbit(dx,dy){
  setMode('');view.a=(view.a-dx*.007)%(2*pi);view.e=clamp(view.e+dy*.006,0,pi/2);draw();
 }
 function nearest(x,y){
- if(!visibleCave()||!(on[1]||on[2]))return -1;
+ if(!visibleCave()||!(on[1]||on[2]||on[6]||on.model))return -1;
  let best=-1,r=19;const P=camera().project;
  D[2].forEach((p,i)=>{const [a,b]=P(p),dist=Math.hypot(x-a,y-b);if(dist<r){r=dist;best=i}});
  return best;
@@ -369,6 +388,79 @@ window.addEventListener('resize',resize);
 land.addEventListener('webglcontextlost',e=>e.preventDefault());
 land.addEventListener('webglcontextrestored',()=>{terrain=initLand();draw()});
 panel(innerWidth>1000);
-fetch('kadiini-3d-v2.json').then(res=>res.json()).then(data=>{
- D=data;terrain=initLand();preset('iso',true);$('msg').hidden=true;
+// The LRUD mesh has its own depth buffer. Composite it above or below the DEM.
+let volume;
+async function loadVolume(){
+ const res=await fetch('kopek-v3.bin');
+ if(!res.ok)throw Error('model');
+ const bytes=await res.arrayBuffer(),count=123224;
+ const v=new Float32Array(bytes,0,3*count),idx=new Uint32Array(bytes,12*count);
+ const surface=document.createElement('canvas'),gl=surface.getContext('webgl',{antialias:true,alpha:true});
+ if(!gl){
+  // Rasterise only at the scale needed for this view.
+  const g=surface.getContext('2d');
+  volume=cam=>{
+   surface.width=W;surface.height=H;
+   const im=g.createImageData(W,H),depth=new Float32Array(W*H).fill(-Infinity);
+   const {project,c,s,t,u}=cam,pts=[];
+   for(let i=0;i<v.length;i+=3)pts.push([...project(v.subarray(i,i+3)),(s*v[i]-c*v[i+1])*u+t*v[i+2]]);
+   for(let i=0;i<idx.length;i+=3){
+    const [x,y,h]=pts[idx[i]],[X,Y,H1]=pts[idx[i+1]],[U,V,H2]=pts[idx[i+2]],det=(X-x)*(V-y)-(U-x)*(Y-y);
+    if(Math.abs(det)<.0001)continue;
+    const xmax=Math.min(W,Math.ceil(Math.max(x,X,U))),ymax=Math.min(H,Math.ceil(Math.max(y,Y,V)));
+    for(let r=Math.max(0,Math.floor(Math.min(y,Y,V)));r<ymax;r++)for(let a=Math.max(0,Math.floor(Math.min(x,X,U)));a<xmax;a++){
+     const b=((a-x)*(V-y)-(r-y)*(U-x))/det,m=((r-y)*(X-x)-(a-x)*(Y-y))/det;
+     if(b<0||m<0||b+m>1)continue;
+     const k=r*W+a,z=h+b*(H1-h)+m*(H2-h);if(z<=depth[k])continue;
+     depth[k]=z;im.data.set([176,112,60,255],4*k);
+    }
+   }
+   g.putImageData(im,0,0);ctx.drawImage(surface,0,0,W,H);
+  };
+ }else{
+  const normals=new Float32Array(v.length);
+  for(let i=0;i<idx.length;i+=3){
+   const a=3*idx[i],b=3*idx[i+1],c=3*idx[i+2];
+   const x=v[b]-v[a],y=v[b+1]-v[a+1],z=v[b+2]-v[a+2],X=v[c]-v[a],Y=v[c+1]-v[a+1],Z=v[c+2]-v[a+2];
+   for(const j of [a,b,c]){normals[j]+=y*Z-z*Y;normals[j+1]+=z*X-x*Z;normals[j+2]+=x*Y-y*X}
+  }
+  const prog=gl.createProgram();
+  for(const [type,src] of [[gl.VERTEX_SHADER,`
+   attribute vec3 pos, normal; uniform vec3 center, right, up, depth; uniform vec2 pan;
+   varying vec3 n;
+   void main(){vec3 p=pos-center;gl_Position=vec4(vec2(dot(right,p),dot(up,p))+pan,dot(depth,p),1.); n=normalize(normal);}`],
+   [gl.FRAGMENT_SHADER,`precision mediump float;varying vec3 n;
+   void main(){float d=abs(dot(normalize(n),normalize(vec3(-.6,-.48,.72))));gl_FragColor=vec4(mix(vec3(.34,.16,.075),vec3(.98,.72,.38),d),1.);}`]]){
+   const sh=gl.createShader(type);gl.shaderSource(sh,src);gl.compileShader(sh);gl.attachShader(prog,sh);
+  }
+  gl.linkProgram(prog);gl.useProgram(prog);gl.enable(gl.DEPTH_TEST);
+  const indexed=gl.getExtension('OES_element_index_uint');
+  for(const [name,arr] of [['pos',v],['normal',normals]]){
+   const buf=indexed?arr:new Float32Array(idx.length*3);
+   if(!indexed)for(let i=0;i<buf.length;i++)buf[i]=arr[3*idx[Math.floor(i/3)]+i%3];
+   gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,buf,gl.STATIC_DRAW);
+   const loc=gl.getAttribLocation(prog,name);gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,3,gl.FLOAT,false,0,0);
+  }
+  if(indexed){gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,idx,gl.STATIC_DRAW)}
+  const loc=k=>gl.getUniformLocation(prog,k);
+  volume=({c,s,t,u,z,x,y,center})=>{
+   if(surface.width!==canvas.width||surface.height!==canvas.height){surface.width=canvas.width;surface.height=canvas.height}
+   gl.viewport(0,0,surface.width,surface.height);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+   gl.uniform3fv(loc('center'),center);gl.uniform3f(loc('right'),2*c*z/W,2*s*z/W,0);
+   gl.uniform3f(loc('up'),-2*s*t*z/H,2*c*t*z/H,2*u*z/H);
+   gl.uniform3f(loc('depth'),-s*u/5000,c*u/5000,-t/5000);gl.uniform2f(loc('pan'),2*x/W,-2*y/H);
+   if(indexed)gl.drawElements(gl.TRIANGLES,idx.length,gl.UNSIGNED_INT,0);else gl.drawArrays(gl.TRIANGLES,0,idx.length);
+   ctx.drawImage(surface,0,0,W,H);
+  };
+ }
+ draw();
+}
+
+fetch(dog?'kopek.json':'kadiini-3d-v2.json').then(res=>res.json()).then(data=>{
+ D=data;
+ if(dog){
+  D[0]=D.z.map((h,i)=>[west+(i%cols+.5)*spanX/cols,north-(Math.floor(i/cols)+.5)*spanY/rows,h]);
+  loadVolume().catch(()=>{on.model=false;sync();$('load').textContent='Hacim modeli açılamadı.';$('load').hidden=false});
+ }
+ terrain=initLand();preset('iso',true);$('msg').hidden=true;
 }).catch(err=>{console.error(err);$('msg').textContent='Harita açılamadı. Sayfayı yenileyin.'});
