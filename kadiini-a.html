@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kadıini A | BÜMAK Harita Arşivi</title>
+<link rel="stylesheet" href="sukirildigi.css">
+<style>
+*{box-sizing:border-box}
+body{color:#142b3d;overflow:hidden;font:15px "Courier New",monospace}
+#map-container{position:fixed;inset:0 0 0 273px;width:auto;height:auto;overscroll-behavior:contain;cursor:grab;touch-action:pinch-zoom}
+#map-wrapper{width:100%;height:100%;display:grid;place-items:center}
+#map-wrapper svg{width:100%;height:100%;display:block}
+#panel{width:253px;max-height:calc(100dvh - 66px);overflow:auto;font-size:14px;line-height:1.35}
+#panel label{cursor:pointer;margin:5px 0;display:flex;align-items:center;gap:3px}
+input{accent-color:#003366}
+h1{font-size:18px;margin:0 0 3px;color:#003366}
+p{margin:6px 0 10px}
+small{font-size:12px}
+button,summary{font:inherit;font-weight:bold;cursor:pointer}
+button{border:1px solid #526772;background:white;color:#003366;padding:6px 9px}
+button:hover,button:focus-visible{background:#003366;color:white}
+#zoom-panel{position:static;border:0;border-block:1px solid #aaa;margin:10px 0;padding:8px 0;display:flex;align-items:center;gap:5px;font-size:14px}
+#zoom-slider{width:107px}
+details{border-top:1px solid #bbb;padding-top:7px;margin-top:9px}
+summary{color:#003366}
+i{height:10px;width:10px;display:inline-block;border-radius:50%;margin-right:3px}
+#toggle{position:fixed;top:10px;left:155px;height:36px;z-index:1003}
+#info{position:fixed;right:12px;bottom:14px;background:#fff;border:1px solid #456;box-shadow:3px 3px #00336628;width:min(355px,94vw);max-height:43dvh;overflow:auto;padding:11px;z-index:1004}
+#info button{float:right;position:sticky;top:0}
+#record{white-space:pre-line;line-height:1.45;font-size:14px}
+#record::first-line{font-weight:bold;color:#003366}
+#north{position:fixed;right:18px;top:16px;text-align:center;font-weight:bold;pointer-events:none}
+#scale{position:fixed;right:16px;bottom:16px;border-bottom:4px solid #003366;background:#fffd;text-align:center;pointer-events:none}
+svg>g{pointer-events:none}
+svg .target{pointer-events:visiblePainted;cursor:pointer}
+.target:hover circle,.target:hover path{stroke:#ff6000}
+#note{position:fixed;left:290px;bottom:10px;background:#fffe;padding:5px;color:#345;pointer-events:none}
+@media(max-width:760px){#map-container{left:0}#note{display:none}#panel{max-height:calc(100dvh - 78px)}}
+#legend div{display:flex;align-items:center;gap:6px;padding:2px 0}
+#legend svg{width:31px;height:22px;flex:none}
+#olcum path{stroke-width:.18;stroke-linecap:round} #simgeler{pointer-events:none}
+#legend[open]{background:white;border:1px solid #bbb;padding:6px}
+#opacity{width:130px}
+#opacity-row{padding:0 0 6px 6px}
+#status{display:block}
+#north,#note,#scale{background:#fffffff2;color:#003366;padding:3px}
+#scale{box-sizing:border-box;padding:0}
+#map-wrapper{display:block}
+#map-wrapper svg.overview #galeri path{stroke:#eeffb6;stroke-width:3px;vector-effect:non-scaling-stroke;stroke-linejoin:round;paint-order:stroke fill}
+#map-wrapper svg{user-select:none;overflow:hidden}
+#map-container{touch-action:none}
+#map-container:active{cursor:grabbing}
+#map-container{scrollbar-width:none}
+#map-container::-webkit-scrollbar{display:none}
+
+.land{display:flex;align-items:center;justify-content:space-between}
+.land label{flex:1}
+.land i{border-radius:1px;flex-shrink:0}
+.land button{font-size:18px;padding:0 4px}
+#panel button{padding:4px 6px}
+#panel .land button{padding:0 4px}
+#mining button{font-size:13px}
+#mining .land button{font-size:18px}
+#refLabels{visibility:hidden}
+.closeup #refLabels{visibility:visible}
+.surface-feature path.target:hover{stroke-width:3;fill-opacity:.28}
+#map-wrapper svg .surface-feature .pin{stroke:#fff}
+#darkLabel{display:none}
+.showSpecies #darkLabel{display:inline}
+#darkRecord .target:hover circle{stroke:white;fill:#74003b}
+#darkRecord .target:hover ellipse{fill-opacity:.19}
+#info:has(#sourceDark:not([hidden])){max-height:54dvh;font:15px/1.4 Arial,sans-serif}
+#info:has(#sourceDark:not([hidden])) #record{font-size:15px}
+#sourceDark{margin-top:10px;font-size:13px;line-height:1.45}
+#sourceDark a{color:#003366}
+#map-wrapper svg .under{pointer-events:none}
+.land i{outline:1px solid #415160}
+#mapLabels{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#mapLabels text{fill:#142332;font:14px Arial,sans-serif}
+#mapLabels rect{fill:#fff;fill-opacity:.94;stroke:#344453;stroke-width:.8}
+#mapLabels .area-value{font-weight:bold;font-size:13px}
+@media(max-width:760px){#mapLabels text,#mapLabels .area-value{font-size:11px}}
+/* Sabit görünüm: yalnızca gezinme, bilgi ve lejant etkileşimleri açık. */
+#toggle{left:10px}
+#panel input:disabled,#panel select:disabled,#panel button:disabled{cursor:default}
+#panel label:has(input:disabled){cursor:default}
+#panel button:disabled{opacity:.38;pointer-events:none}
+</style>
+</head>
+<body>
+
+<button id="toggle" aria-controls="panel">Katmanlar</button>
+<main id="map-container" tabindex="0" aria-label="Kadıini Mağarası, sürükleyerek gezinin">
+<div id="map-wrapper">Plan yükleniyor…</div><svg id="mapLabels" aria-hidden="true"></svg></main>
+<aside id="panel">
+<h1>Kadıini A</h1>
+<small>Asmaca, Alanya • Antalya<br>2.676 m uzunluk · 61 m derinlik</small>
+<p><button id="fit">Tüm plan</button> <button id="entry">Giriş</button> <button id="mouthView">Ağız</button></p>
+<div id="zoom-panel"><button id="minus" aria-label="Uzaklaştır">−</button>
+<input id="zoom-slider" aria-label="Yakınlaştırma" type="range" min="100" max="3200" value="100" step="10">
+<button id="plus" aria-label="Yakınlaştır">+</button><output id="zoom-value">100%</output></div>
+<label><input type="checkbox" data-layer="yuzey" checked disabled>Uydu görüntüsü</label>
+<div id="opacity-row" hidden><label>Opaklık <input id="opacity" type="range" min="10" max="100" value="100" disabled></label><button id="extent">Çevreyi göster</button><small id="status" role="status"></small></div>
+<label><input type="checkbox" id="names" autocomplete="off" checked disabled>Alan adları</label>
+<label><input type="checkbox" data-layer="galeri" checked disabled>Galeri dolgusu</label>
+<label><input type="checkbox" data-layer="cizim_detayi" checked disabled>Duvarlar</label>
+<label><input type="checkbox" data-layer="simgeler" checked disabled>Simgeler</label>
+<details id="legend"><summary>Lejant</summary><div><svg viewBox="-21 -15 42 30" aria-hidden="true"><path d="M-15 8 Q-1 -25 15 8 Q0 3 -15 8Z" fill="#281d13" stroke="#e8c51b" stroke-width="1.5" stroke-linejoin="round"/><path d="M-10 2H10 M-8 -1H8 M-5 -4H5 M0 -7V5 M-4 -5V5 M4 -5V5 M-8 0V6 M8 0V6" fill="none" stroke="#a64a28" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/></svg>Traverten</div>
+<div><svg viewBox="-21 -15 42 30" aria-hidden="true"><path d="M-8 -11L0 -2 8 -11 M0 -2V11" fill="none" stroke="#e2cf19" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Sarkıt</div>
+<div><svg viewBox="-21 -15 42 30" aria-hidden="true"><path d="M-8 11L0 2 8 11 M0 2V-11" fill="none" stroke="#e2cf19" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Dikit</div>
+<div><svg viewBox="-21 -15 42 30" aria-hidden="true"><path d="M-8 -12L0 -3 8 -12 M0 -3V3 M-8 12L0 3 8 12" fill="none" stroke="#e2cf19" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Sütun</div>
+<div><svg viewBox="-21 -15 42 30" aria-hidden="true"><path d="M-10 -2C-16 -9 -18 0 -14 0 C-18 5 -11 8 -10 2 H10 C14 8 18 2 14 0 C18 -5 12 -7 10 -2Z" fill="#d5bf70" stroke="#bda650" stroke-width="0.6" stroke-linejoin="round"/></svg>İnsan kemiği</div>
+<div><svg viewBox="-21 -15 42 30" aria-hidden="true"><circle r="12" fill="white" stroke="#52a1c9" stroke-width="1.6"/><circle r="9" cy="3" fill="#6dc2ce"/><circle r="4.6" cx="-2" cy="6" fill="#faffff"/></svg>Mağara incisi</div>
+<div><svg viewBox="-21 -15 42 30" aria-hidden="true"><path d="M-14 6Q2 -24 14 9Z" fill="#f6fcfb" stroke="#2e9c9b" stroke-width="1.5" stroke-linejoin="round"/><path d="M-6 1h4m-2 -2v4M1 -4h4m-2 -2v4M4 3h4m-2 -2v4" fill="none" stroke="#26969a" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Kral havuzu</div>
+<div><svg viewBox="-21 -15 42 30" aria-hidden="true"><path d="M-10 -10V0H10V10 M-3 -10V0 M3 0V10" fill="none" stroke="#ce3032" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Helektit</div>
+<div><svg viewBox="-21 -15 42 30" aria-hidden="true"><path d="M-7 -11L4 0Q8 4 0 6V11 M0 -4L6 -11" fill="none" stroke="#994686" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Fil kulağı</div>
+<div><svg viewBox="-21 -15 42 30" aria-hidden="true"><ellipse cy="-5" rx="5" ry="6.5" fill="#a5e0bc" stroke="#469d71" transform="rotate(0)"/><ellipse cy="-5" rx="5" ry="6.5" fill="#a5e0bc" stroke="#469d71" transform="rotate(72)"/><ellipse cy="-5" rx="5" ry="6.5" fill="#a5e0bc" stroke="#469d71" transform="rotate(144)"/><ellipse cy="-5" rx="5" ry="6.5" fill="#a5e0bc" stroke="#469d71" transform="rotate(216)"/><ellipse cy="-5" rx="5" ry="6.5" fill="#a5e0bc" stroke="#469d71" transform="rotate(288)"/><circle r="3" fill="#f6f8cd"/></svg>Mağara çiçeği</div>
+<div><svg viewBox="-21 -15 42 30" aria-hidden="true"><path d="M-11 0Q-8 -10 0 -2 Q4 -12 9 -6 M0 -2 L3 9" fill="none" stroke="#603d37" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Guano</div>
+<div><svg viewBox="-21 -15 42 30" aria-hidden="true"><path d="M-18 5Q0 -9 18 5 M-15 3l-3 -4M-10 0l-2 -4M-5 -2l-1 -4M0 -2V-6M5 -2l1 -4M10 0l2 -4M15 3l3 -4" fill="none" stroke="#182c29" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Eğim</div>
+<div><svg viewBox="-21 -15 42 30" aria-hidden="true"><ellipse rx="17" ry="11" stroke="#263968" stroke-width="1.5" fill="#263968"/></svg>Mavi çamur</div>
+<div><svg viewBox="-21 -15 42 30" aria-hidden="true"><ellipse rx="17" ry="11" stroke="#409ba2" stroke-width="1.5" fill="#86c9ca"/></svg>Göl, su birikintisi</div>
+<div><svg viewBox="-21 -15 42 30" aria-hidden="true"><ellipse rx="17" ry="11" stroke="#c7c749" stroke-width="1.5" fill="#e9eaa4"/></svg>Kumsal</div>
+<div><svg viewBox="-21 -15 42 30" aria-hidden="true"><path d="M-10 -8L10 0 -10 8Z" fill="#101716"/></svg>Giriş simgesi</div>
+<div><svg viewBox="-21 -15 42 30" aria-hidden="true"><path d="M-5 -6C-6 -14 8 -13 5 -5C4 -2 0 -2 0 4" fill="none" stroke="#131d1c" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><circle cy="10" r="1.8" fill="#131d1c"/></svg>Ölçülmemiş kol</div>
+<div><svg viewBox="-21 -15 42 30" aria-hidden="true"><rect x="-15" y="-10" width="30" height="20" stroke="#317d5f" stroke-width="1.5" fill="#70776a"/><text text-anchor="middle" fill="#fff" y="3" font-size="9" font-family="sans-serif">K.K.</text></svg>Kılıç Kökten kazı yeri</div>
+<div><svg viewBox="-21 -15 42 30" aria-hidden="true"><path d="M-6 -10Q-5 -7 -10 -3Q-16 6 -5 11H5Q16 6 10 -3Q5 -7 6 -10Z" fill="#e46c1b" stroke="#b84814" stroke-width="1.1" stroke-linejoin="round"/><path d="M-6 -10H6" fill="none" stroke="#542c20" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M-8 1Q-8 -2 -5 -4" fill="none" stroke="#ffc557" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Testi</div>
+<div><svg viewBox="-21 -15 42 30" aria-hidden="true"><path d="M-14 1L-5 -11L9 -9L14 4L3 11L-9 9Z" fill="#c7c5c5" stroke="#132925" stroke-width="1.1" stroke-linejoin="round"/><path d="M-5 -11L0 0L14 4 M0 0L-9 9" fill="none" stroke="#202826" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Kaya bloğu</div>
+</details>
+<label><input type="checkbox" data-layer="olcum" checked disabled>Ölçüm hattı</label>
+<label><input type="checkbox" data-layer="istasyon" disabled>İstasyonlar</label>
+<label><input type="checkbox" data-layer="scale north" checked disabled>Ölçek ve kuzey</label>
+<label><input type="checkbox" data-layer="giris mouth refLabels" disabled>Ağız ve istasyon 0</label>
+<details><summary>Ağız konumu</summary>
+<small>▲ AKÜMAK plan simgesi<br>36,5858889° K · 32,0780861° D<br>● Ölçüm başlangıcı<br>36,5859533° K · 32,0780328° D<br>Aradaki uzaklık 8,58 m. Plan yaklaşık ağız koordinatına hizalandı. İstasyon konumu bu referansa göre hesaplandı.</small>
+</details><details id="protection" open><summary>Koruma alanı</summary><div class="land"><label><input type="checkbox" data-layer="sit" checked disabled><i style="background:#10c9ef"></i>2019 arkeolojik sit</label><button data-focus="sit" aria-label="Katmana yakınlaştır" title="Yakınlaştır">◎</button></div>
+<div class="land"><label><input type="checkbox" data-layer="corners" disabled><i style="background:#10c9ef"></i>Sınır noktaları</label><button data-focus="corners" aria-label="Sınır noktaları katmanını göster ve yakınlaştır" title="Göster ve yakınlaştır" disabled>◎</button></div>
+<small>I. derece · Değirmendere · 2,76 ha (UTM)</small></details>
+<details id="mining" open><summary>Maden sahaları</summary>
+<p><button id="both">Mağara ve ocak</button> <button id="clearMine" disabled>Kapat</button></p>
+<div class="land"><label><input type="checkbox" data-layer="damage" disabled><i style="background:#ef3b36"></i>Yüzey tahribatı</label><button data-focus="damage" aria-label="Yüzey tahribatı katmanına git" title="Göster ve yakınlaştır" disabled>◎</button></div>
+<div class="land"><label><input type="checkbox" data-layer="existing" checked disabled><i style="background:#ffce37"></i>İlk ÇED · 2019</label><button data-focus="existing" aria-label="Katmana yakınlaştır" title="Yakınlaştır">◎</button></div>
+<div class="land"><label><input type="checkbox" data-layer="extra" checked disabled><i style="background:#ff9325"></i>İlave ÇED · 2022</label><button data-focus="extra" aria-label="Katmana yakınlaştır" title="Yakınlaştır">◎</button></div>
+<div class="land"><label><input type="checkbox" data-layer="huib" disabled><i style="background:#f7f9fc"></i>HÜİB sınırı</label><button data-focus="huib" aria-label="HÜİB sınırı katmanına git" title="Göster ve yakınlaştır" disabled>◎</button></div>
+<div class="land"><label><input type="checkbox" data-layer="har" disabled><i style="background:#b590f5"></i>İhale sahası</label><button data-focus="har" aria-label="İhale sahası katmanına git" title="Göster ve yakınlaştır" disabled>◎</button></div>
+<details><summary>Diğer sahalar</summary><div class="land"><label><input type="checkbox" data-layer="total" disabled><i style="background:#344088"></i>Toplam ÇED</label><button data-focus="total" aria-label="Toplam ÇED katmanını göster ve yakınlaştır" title="Göster ve yakınlaştır" disabled>◎</button></div><div class="land"><label><input type="checkbox" data-layer="pit" disabled><i style="background:#da2522"></i>Planlanan kazı</label><button data-focus="pit" aria-label="Planlanan kazı katmanını göster ve yakınlaştır" title="Göster ve yakınlaştır" disabled>◎</button></div><div class="land"><label><input type="checkbox" data-layer="plant" disabled><i style="background:#008786"></i>Kırma-eleme</label><button data-focus="plant" aria-label="Kırma-eleme katmanını göster ve yakınlaştır" title="Göster ve yakınlaştır" disabled>◎</button></div><div class="land"><label><input type="checkbox" data-layer="soil" disabled><i style="background:#8b461e"></i>Toprak deposu</label><button data-focus="soil" aria-label="Toprak deposu katmanını göster ve yakınlaştır" title="Göster ve yakınlaştır" disabled>◎</button></div><div class="land"><label><input type="checkbox" data-layer="stock" disabled><i style="background:#af2867"></i>Ürün stoku</label><button data-focus="stock" aria-label="Ürün stoku katmanını göster ve yakınlaştır" title="Göster ve yakınlaştır" disabled>◎</button></div><div class="land"><label><input type="checkbox" data-layer="camp" disabled><i style="background:#142231"></i>Şantiye</label><button data-focus="camp" aria-label="Şantiye katmanını göster ve yakınlaştır" title="Göster ve yakınlaştır" disabled>◎</button></div><div class="land"><label><input type="checkbox" data-layer="research" disabled><i style="background:#ad3900"></i>Maden noktası</label><button data-focus="research" aria-label="Maden noktası katmanını göster ve yakınlaştır" title="Göster ve yakınlaştır" disabled>◎</button></div></details>
+<small>Asmaca · ER 3381718<br>ÇED sınırları Ocak 2022 raporuna, yüzey izi güncel KML’ye dayanır.</small></details><details open><summary>Arkeoloji</summary>
+<label><input type="checkbox" data-layer="sektor_sema sektor_temsil" checked disabled><i style="background:#ab393b"></i>Sektörler</label>
+<label><input type="checkbox" data-layer="DIP_ref" checked disabled><i style="background:#d17b18"></i>DIP referans istasyonları (18)</label>
+<details><summary>DIP demografi · 8 sektör</summary><small>7 sektörde MNI toplamı 90; E için veri yok. Değerler istasyon başına değil, sektör toplamıdır.</small><table style="width:100%;font-size:11px;border-collapse:collapse"><thead><tr><th>Sektör</th><th>MNI</th><th>K</th><th>E</th><th>?</th><th>Ç</th></tr></thead><tbody><tr><td style="text-align:center;padding:2px;border-bottom:1px solid #ddd">A</td><td style="text-align:center;padding:2px;border-bottom:1px solid #ddd">17</td><td style="text-align:center;padding:2px;border-bottom:1px solid #ddd">5</td><td style="text-align:center;padding:2px;border-bottom:1px solid #ddd">4</td><td style="text-align:center;padding:2px;border-bottom:1px solid #ddd">2</td><td style="text-align:center;padding:2px;border-bottom:1px solid #ddd">6</td></tr><tr><td style="text-align:center;padding:2px;border-bottom:1px solid #ddd">B</td><td style="text-align:center;padding:2px;border-bottom:1px solid #ddd">47</td><td style="text-align:center;padding:2px;border-bottom:1px solid #ddd">11</td><td style="text-align:center;padding:2px;border-bottom:1px solid #ddd">14</td><td style="text-align:center;padding:2px;border-bottom:1px solid #ddd">4</td><td style="text-align:center;padding:2px;border-bottom:1px solid #ddd">18</td></tr><tr><td style="text-align:center;padding:2px;border-bottom:1px solid #ddd">C</td><td style="text-align:center;padding:2px;border-bottom:1px solid #ddd">4</td><td style="text-align:center;padding:2px;border-bottom:1px solid #ddd">1</td><td style="text-align:center;padding:2px;border-bottom:1px solid #ddd">2</td><td style="text-align:center;padding:2px;border-bottom:1px solid #ddd">0</td><td style="text-align:center;padding:2px;border-bottom:1px solid #ddd">1</td></tr><tr><td style="text-align:center;padding:2px;border-bottom:1px solid #ddd">D</td><td style="text-align:center;padding:2px;border-bottom:1px solid #ddd">2</td><td style="text-align:center;padding:2px;border-bottom:1px solid #ddd">1</td><td style="text-align:center;padding:2px;border-bottom:1px solid #ddd">1</td><td style="text-align:center;padding:2px;border-bottom:1px solid #ddd">0</td><td style="text-align:center;padding:2px;border-bottom:1px solid #ddd">0</td></tr><tr><td style="text-align:center;padding:2px;border-bottom:1px solid #ddd">30A</td><td style="text-align:center;padding:2px;border-bottom:1px solid #ddd">4</td><td style="text-align:center;padding:2px;border-bottom:1px solid #ddd">0</td><td style="text-align:center;padding:2px;border-bottom:1px solid #ddd">0</td><td style="text-align:center;padding:2px;border-bottom:1px solid #ddd">1</td><td style="text-align:center;padding:2px;border-bottom:1px solid #ddd">3</td></tr><tr><td style="text-align:center;padding:2px;border-bottom:1px solid #ddd">E</td><td style="text-align:center;padding:2px;border-bottom:1px solid #ddd">–</td><td style="text-align:center;padding:2px;border-bottom:1px solid #ddd">–</td><td style="text-align:center;padding:2px;border-bottom:1px solid #ddd">–</td><td style="text-align:center;padding:2px;border-bottom:1px solid #ddd">–</td><td style="text-align:center;padding:2px;border-bottom:1px solid #ddd">–</td></tr><tr><td style="text-align:center;padding:2px;border-bottom:1px solid #ddd">F</td><td style="text-align:center;padding:2px;border-bottom:1px solid #ddd">8</td><td style="text-align:center;padding:2px;border-bottom:1px solid #ddd">2</td><td style="text-align:center;padding:2px;border-bottom:1px solid #ddd">1</td><td style="text-align:center;padding:2px;border-bottom:1px solid #ddd">1</td><td style="text-align:center;padding:2px;border-bottom:1px solid #ddd">4</td></tr><tr><td style="text-align:center;padding:2px;border-bottom:1px solid #ddd">G</td><td style="text-align:center;padding:2px;border-bottom:1px solid #ddd">8</td><td style="text-align:center;padding:2px;border-bottom:1px solid #ddd">2</td><td style="text-align:center;padding:2px;border-bottom:1px solid #ddd">4</td><td style="text-align:center;padding:2px;border-bottom:1px solid #ddd">0</td><td style="text-align:center;padding:2px;border-bottom:1px solid #ddd">2</td></tr></tbody></table><small>K: kadın, E: erkek, ?: belirsiz erişkin, Ç: bebek/çocuk. Yılmaz Usta (2019), DIP Tablo 1; Demir ve Türkmen (2019), s.143.</small></details>
+<label><input type="checkbox" data-layer="Demir_Sekil18" checked disabled>Kullanım alanları</label>
+<label><input type="checkbox" data-layer="sondaj" checked disabled>Kökten kazı yeri</label>
+<small><i style="background:#ab393b"></i>Nekropol <i style="background:#b86b0b"></i>Tören <i style="background:#007762"></i>Yaşam<br>Sektörler şematiktir. Katalog için sektöre tıklayın.</small>
+</details>
+<details id="biology" open><summary>Biyoloji</summary>
+<label><input type="checkbox" data-layer="BAT_istasyon" checked disabled><i style="background:#693aa2"></i>BAT istasyonları (43)</label>
+<label for="batTaxon">BAT takson filtresi</label><select disabled id="batTaxon" style="width:100%;font:inherit" aria-label="BAT takson filtresi"><option value="">Tüm taksonlar (13)</option><option value="Hoplopholcus asiaeminoris">Hoplopholcus asiaeminoris (4)</option><option value="Hoplopholcus sp.">Hoplopholcus sp. (5)</option><option value="Tegenaria percuriosa">Tegenaria percuriosa (1)</option><option value="Tegenaria sp.">Tegenaria sp. (2)</option><option value="Dysderocrates sp.">Dysderocrates sp. (3)</option><option value="Harpactea sp.">Harpactea sp. (1)</option><option value="Pritha sp.">Pritha sp. (1)</option><option value="Lepthyphantes leprosus">Lepthyphantes leprosus (1)</option><option value="Centromerus sp.">Centromerus sp. (1)</option><option value="Troglohyphantes sp.">Troglohyphantes sp. (1)</option><option value="Eurygyrus bilselii">Eurygyrus bilselii (6)</option><option value="Troglophilus gajaci">Troglophilus gajaci (3)</option><option value="Ovaliptila alanya">Ovaliptila alanya (19)</option></select>
+<small id="batCount" aria-live="polite">43 istasyon · 48 takson-istasyon kaydı</small>
+<label><input type="checkbox" data-layer="Ovaliptila_BAT" checked disabled><i style="background:#b32070"></i><em>O. alanya</em> · BAT</label>
+<div class="land"><label><input type="checkbox" data-layer="darkRecord" checked disabled><i style="background:#a00958"></i><em>O. alanya</em> · 2020</label><button id="locateDark" title="Karanlık zon kaydına git" aria-label="Karanlık zon kaydına git">◎</button></div>
+<small>Kesikli çember yaklaşık konumu gösterir. Açıklık hipotezi için bilgi simgesine tıklayın.</small>
+<label><input type="checkbox" data-layer="zon_model" disabled>Ekolojik zonlar</label>
+<small><i style="background:#e5961e"></i>Giriş <i style="background:#049785"></i>Alacakaranlık <i style="background:#405da9"></i>Karanlık<br>BAT noktaları yalnızca istasyon numarasına göre eşleştirildi; saha özdeşliği doğrulanmadı. CSV koordinatları kullanılmadı. Zonlar yaklaşıktır.</small>
+</details>
+<details><summary>İndirilebilir dosyalar</summary><p><a href="kadiini-harita.pdf" download>Lejantlı PDF harita</a><br><a href="kadiini-istasyonlar.csv" download>İstasyon bazlı birleşik CSV</a><br><a href="kadiini-dip.csv" download>DIP sektör tablosu</a><br><a href="kadiini-bat.csv" download>BAT kayıtları</a><br><a href="kadiini-survey.svx" download>Survex ölçüm hattı</a></p></details>
+<details><summary>Kaynaklar ve notlar</summary>
+<p>AKÜMAK, Eylül 2020. Çizim Deniz Can Çay. Girişte E. Gilli, E. Tok ve A. Yamaç’ın 2015 planından yararlanılmıştır.</p>
+<p>G. Demir (2024), Hacettepe Üniversitesi, yüksek lisans tezi. Şekil 3 ve 18, Tablo 1 ve 3, katalog. Sektörler tekil buluntu konumlarını göstermez.</p>
+<p>BAT (2017) ara raporu ve <a href="https://doi.org/10.16970/entoted.770018">Aydın ve Şen (2020)</a>, Şekil 2 ve Tablo 5. BAT 2017 katmanında 43 istasyon, 13 takson ve 48 takson-istasyon kaydı vardır (güncel CSV). Bunların 19 istasyonunda Ovaliptila alanya kaydı vardır. Şubat/Ekim 2017 birleşik liste; kayıt bazında dönem ayrılmamıştır. 2020 çalışmasındaki 1.700–1.800 m kaydı, işaretli plan kesiti esas alınarak ayrıca gösterilmiştir. Kesin istasyon bilinmiyor.</p>
+<p>WGS 84 / UTM 36N • Grid kuzeyi. Plan, ağız referansına göre 23,13 m batıya ve 12,73 m güneye kaydırıldı. Uydu görüntüsü ve yüzey sınırları sabit tutuldu. Çizim ve ölçüm hatları yer yer ayrışır.</p>
+</details>
+</aside>
+<div id="north">K<br>▲</div><div id="scale"></div>
+<small id="note">Sürükle · Tekerlekle yakınlaştır · Noktaya tıkla</small>
+<section id="info" hidden aria-live="polite"><button aria-label="Bilgiyi kapat">×</button><div id="record"></div><div id="sourceDark" hidden><a href="https://doi.org/10.16970/entoted.770018" target="_blank" rel="noopener">Aydın ve Şen (2020)</a> · s. 549, Şekil 2 · s. 551, Tablo 5 · s. 553, tartışma</div></section>
+<script src="kadiini-a.js?v=1"></script>
+</body></html>
