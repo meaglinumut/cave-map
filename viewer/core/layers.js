@@ -13,7 +13,7 @@ export function layerControls(get, update, config) {
     ['bottom','En düşük istasyon','#137768',false,config.survey.bottomId!==undefined,'dot'],
     ['bottomGap','En düşük istasyon DEM farkı','#137768',false,config.survey.bottomId!==undefined,'dash'],
     ['contours','Eşyükselti eğrileri · 50 m','#756853',false,true,'dash'],
-    ['route','Kamp yolu ve kamp','#b67622',true,config.route],
+    ['route','Kamp yolu ve kamp','#ec4397',true,config.route],
     ['lakes','Göl sınırları','#478da1',true,config.context],
     ['context','Diğer çevre bilgileri','#697d65',true,config.context],
     ['caves','Bolkar 2026 mağara noktaları','#59466e',true,config.caves,'dot']

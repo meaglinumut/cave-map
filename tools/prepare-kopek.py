@@ -158,6 +158,11 @@ def osm(source, area):
                  'dataDate': item.get('dataDate',stamp), 'license': 'ODbL-1.0'}
         if geometry.geom_type in {'Polygon', 'MultiPolygon'}:
             props['label'] = list(geometry.representative_point().coords[0])
+        elif geometry.geom_type == 'Point':
+            if tags.get('natural') == 'peak':
+                props['symbol'] = 'summit'
+            elif tags.get('natural') == 'spring' or tags.get('amenity') in {'water_point', 'drinking_water'}:
+                props['symbol'] = 'water'
         features.append({'type':'Feature','geometry':mapping(geometry),'properties':props})
     if lakes != {'Karagöl','Çiniligöl'}:
         raise ValueError(f'Both verified lake polygons are required. Found: {lakes}')

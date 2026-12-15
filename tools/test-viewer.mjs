@@ -38,6 +38,10 @@ assert.equal(line.geometry.coordinates.length,829);
 assert.deepEqual(line.geometry.coordinates[0],camp.geometry.coordinates);
 assert.deepEqual(line.geometry.coordinates.at(-1).slice(0,2),[34.568707,37.399692]);
 const osm=await json('viewer/data/kopek/osm.geojson');
+assert.equal(osm.features.find(feature=>feature.properties.name==='Pilottepe')?.properties.symbol,'summit');
+assert.equal(osm.features.filter(feature=>feature.properties.symbol==='water').length,2);
+assert.equal(camp.properties.symbol,'tent');
+assert.equal(manifest.survey.entranceLabel,'Köpek Düdeni');
 for(const [id,name] of [[28978253,'Karagöl'],[279680893,'Çiniligöl']]){
   const lake=osm.features.find(feature=>feature.properties.osmId===id);
   assert.equal(lake.properties.name,name);

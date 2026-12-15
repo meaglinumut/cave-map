@@ -5,7 +5,7 @@ import {elevationModel, createTerrain} from './terrain.js';
 import {layerControls} from './layers.js';
 import {createTrail} from './trail.js';
 import {profileOverlay} from './profile.js';
-import {renderIcons} from '../ui/icons.js';
+import {renderIcons, mapAnnotation} from '../ui/icons.js';
 
 const get=id=>document.getElementById(id);
 const viewport=get('viewport'), status=get('status');
@@ -56,14 +56,10 @@ async function main(){
   }
   const osmCredit=config.context?credit(' · © OpenStreetMap contributors','https://www.openstreetmap.org/copyright'):null;
 
-  function labelAt(point,name,group,title){
+  function labelAt(point,name,group,kind,title){
     const xy=frame.toLocal(point[0],point[1]),z=elevation.sample(...xy);
-    if(z===null)return null;
-    const element=document.createElement('div');element.className='world-label';element.textContent=name;
-    if(group.type==='caves')element.classList.add('cave-spot');
-    if(title)element.title=title;viewport.append(element);
-    group.labels.push({element,point:viewer.world([...xy,z+4]),priority:group.type==='route'?0:title?1:2});
-    return viewer.world([...xy,z+2]);
+    if(z!==null)group.labels.push(mapAnnotation(viewport,viewer.world([...xy,z]),name,kind,
+      group.type==='route'?0:group.type==='lakes'?1:2,title));
   }
   function lineAt(points,group,color){
     const segments=[];
@@ -81,30 +77,19 @@ async function main(){
   }
   function addGeo(collection,type){
     const group={object:new T.Group(),labels:[],type};geodata.push(group);viewer.scene.add(group.object);
-    const pins=[];
     for(const {geometry,properties} of collection.features){
       const {type:shape,coordinates}=geometry;
       if(type==='context'&&(shape==='Polygon'||shape==='MultiPolygon'))continue;
       if(type==='lakes'&&shape!=='Polygon'&&shape!=='MultiPolygon')continue;
-      if(shape==='LineString')lineAt(coordinates,group,type==='route'?0xffc557:0xb2cbce);
-      if(shape==='Point'){
-        const point=labelAt(coordinates,`${properties.symbol==='tent'?'⛺ ':''}${properties.name}`,group);
-        if(type==='caves'&&point)pins.push(point);
-      }
+      if(shape==='LineString')lineAt(coordinates,group,type==='route'?0xec4397:0xb2cbce);
+      if(shape==='Point')labelAt(coordinates,properties.name,group,type==='caves'?'cave':properties.symbol??'place');
       if(shape==='Polygon'||shape==='MultiPolygon'){
         const polygons=shape==='Polygon'?[coordinates]:coordinates;
         for(const rings of polygons)for(const ring of rings)lineAt(ring,group,0x7ce7ff);
-        if(properties.label)labelAt(properties.label,properties.name,group,`${properties.osmType} ${properties.osmId} · ${properties.dataDate}`);
+        if(properties.label)labelAt(properties.label,properties.name,group,'lake',`${properties.osmType} ${properties.osmId} · ${properties.dataDate}`);
       }
     }
-    if(pins.length){
-      const canvas=document.createElement('canvas');canvas.width=32;canvas.height=32;
-      const ink=canvas.getContext('2d');ink.beginPath();ink.arc(16,16,11,0,2*Math.PI);ink.fillStyle='#59466e';ink.fill();ink.strokeStyle='#fff';ink.lineWidth=4;ink.stroke();
-      const icon=new T.CanvasTexture(canvas);icon.colorSpace=T.SRGBColorSpace;
-      const material=new T.PointsMaterial({map:icon,size:13,sizeAttenuation:false,transparent:true,alphaTest:.25,depthWrite:false});
-      group.object.add(new T.Points(new T.BufferGeometry().setFromPoints(pins),material));
-      viewport.dataset.cavePoints=pins.length;
-    }
+    if(type==='caves')viewport.dataset.cavePoints=group.labels.length;
     invalidate();
   }
   if(config.route)read(url(config.route)).then(collection=>addGeo(collection,'route')).catch(e=>report(`Kamp yolu açılamadı · ${e.message}`));
@@ -113,7 +98,7 @@ async function main(){
   if(config.survey.mesh)read(url(config.survey.mesh),'arrayBuffer').then(bytes=>viewer.loadMesh(bytes,config.survey.meshVertices)).catch(e=>report(`Hacim modeli açılamadı · ${e.message}`));
 
   const inlet=data.stations.find(s=>s.id===config.survey.entranceId);
-  const inletLabel=document.createElement('div');inletLabel.className='world-label entrance';inletLabel.textContent='Giriş';viewport.append(inletLabel);
+  const inletLabel=inlet?mapAnnotation(viewport,viewer.world(inlet.point),config.survey.entranceLabel??'Giriş','entrance',-1):null;
   if(inlet)get('subtitle').textContent=`${format(inlet.lat,6)}° K · ${format(inlet.lon,6)}° D`;
   let selected=null,tapFocus=null,hover=-1,trailPosition=null,activeCamera=null;
   function availableStation(){return controls.state.model||controls.state.centerline||controls.state.mainline||controls.state.stations;}
@@ -240,26 +225,30 @@ async function main(){
     }
     viewer.select(availableStation()?selected?.point:null);
     const labels=[];
-    const inletPos=inlet&&state.entrance?viewer.project(viewer.world(inlet.point),cam):null;
-    inletLabel.hidden=!inletPos?.inside;
-    if(!inletLabel.hidden)labels.push({element:inletLabel,pos:{x:inletPos.x+27,y:inletPos.y-5},priority:-1});
+    function positionAnnotation(label,enabled){
+      const pos=enabled?viewer.project(label.point,cam):null;
+      label.marker.hidden=label.element.hidden=!pos?.inside;
+      if(!pos?.inside)return;
+      label.marker.style.left=`${pos.x}px`;
+      label.marker.style.top=`${pos.y}px`;
+      labels.push({...label,pos});
+    }
+    if(inletLabel)positionAnnotation(inletLabel,state.entrance);
     for(const group of geodata){
-      group.object.visible=state[group.type]&&(state.terrain||group.type==='caves')&&mode!=='profile';
-      for(const label of group.labels){
-        const pos=viewer.project(label.point,cam);
-        label.element.hidden=!group.object.visible||!pos.inside;
-        if(!label.element.hidden)labels.push({...label,pos});
-      }
+      const enabled=state[group.type]&&mode!=='profile';
+      group.object.visible=enabled&&state.terrain;
+      for(const label of group.labels)positionAnnotation(label,enabled);
     }
     if(labels.length){
       const bounds=viewport.getBoundingClientRect();
-      const occupied=['trail','profile','tools','north','layers','station'].filter(id=>!get(id).hidden).map(id=>{
-        const r=get(id).getBoundingClientRect();return {left:r.left-bounds.left,right:r.right-bounds.left,top:r.top-bounds.top,bottom:r.bottom-bounds.top};
+      const controls=[...document.querySelectorAll('.surface,#trail,#profile,#tools,#north,#layers,#station')].filter(node=>!node.hidden);
+      const occupied=[...controls,...labels.map(label=>label.marker)].map(node=>{
+        const r=node.getBoundingClientRect();return {left:r.left-bounds.left,right:r.right-bounds.left,top:r.top-bounds.top,bottom:r.bottom-bounds.top};
       });
       const overlap=(a,b)=>a.left<b.right+4&&a.right>b.left-4&&a.top<b.bottom+4&&a.bottom>b.top-4;
       for(const {element,pos,priority} of labels.sort((a,b)=>a.priority-b.priority)){
         const w=element.offsetWidth,h=element.offsetHeight;
-        const candidates=[[0,0],[0,-24],[-w*.55,-12],[w*.55,-12],[0,-48]];
+        const candidates=[[w/2+18,h/2],[-w/2-18,h/2],[0,-18],[0,h+18],[w/2+16,-18],[-w/2-16,-18]];
         let placed=false;
         for(const [dx,dy] of candidates){
           const x=pos.x+dx,y=pos.y+dy,rect={left:x-w/2,right:x+w/2,top:y-h,bottom:y};

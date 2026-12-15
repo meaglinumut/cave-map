@@ -33,7 +33,7 @@ export function buildScene(viewport, config, survey, invalidate) {
     const border=new T.Mesh(shape,new T.MeshBasicMaterial({color:0xffffff,side:T.BackSide}));border.scale.setScalar(1.3);group.add(border);
     return group;
   }
-  const inletPin=pin(0xbf371e),dipPin=pin(0x137768),trailPin=pin(0x00849d);
+  const dipPin=pin(0x137768),trailPin=pin(0x00849d);
   const dipGap=new T.Line(new T.BufferGeometry().setFromPoints([new T.Vector3(),new T.Vector3()]),new T.LineDashedMaterial({color:0x137768,dashSize:2,gapSize:1.6}));
   dipGap.frustumCulled=false;scene.add(dipGap);
 
@@ -118,8 +118,8 @@ export function buildScene(viewport, config, survey, invalidate) {
       }
       overlay(volume,10,xray);overlay(centerline,11,xray);overlay(mainline,12,xray);overlay(dots,13,xray);
       const span=cam.isOrthographicCamera?(cam.top-cam.bottom):2*Math.tan(T.MathUtils.degToRad(cam.fov/2));
-      const sharesEntrance=position&&inlet&&Math.hypot(...position.map((value,i)=>value-inlet.point[i]))<.75;
-      for(const [object,p,show,size,order] of [[inletPin,inlet?.point,state.entrance,4,sharesEntrance?25:22],[dipPin,dip?.point,state.bottom,4,21],[trailPin,position,true,6,23]]){
+      const sharesEntrance=state.entrance&&position&&inlet&&Math.hypot(...position.map((value,i)=>value-inlet.point[i]))<.75;
+      for(const [object,p,show,size,order] of [[dipPin,dip?.point,state.bottom,4,21],[trailPin,position,!sharesEntrance,6,23]]){
         object.visible=Boolean(show&&p);
         if(!object.visible)continue;
         object.position.copy(world(p,datum));

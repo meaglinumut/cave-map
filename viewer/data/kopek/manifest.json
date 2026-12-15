@@ -1,7 +1,7 @@
 {
   "title": "Yeni Köpek 3D",
   "subtitle": "Köpek Düdeni · Bolkar Dağları",
-  "survey": {"url": "../../../kopek.json", "mesh": "../../../kopek-v3.bin", "meshVertices": 123224, "entranceId": "0", "bottomId": "46", "entranceElevation": 2749.29},
+  "survey": {"url": "../../../kopek.json", "mesh": "../../../kopek-v3.bin", "meshVertices": 123224, "entranceId": "0", "entranceLabel": "Köpek Düdeni", "bottomId": "46", "entranceElevation": 2749.29},
   "frame": {"longitude": 34.5687111, "latitude": 37.3996639, "radius": 6378137, "horizontal": "Yerel metre koordinatları; WGS84 istasyon kayıtlarıyla karşılaştırılır", "vertical": "BÜMAK yerel DEM ve survey için düşey datum belgelenmemiştir"},
   "terrain": {"extent": [-5000, -5000, 5000, 5000], "localGrid": {"cols": 185, "rows": 105, "west": -1583.04, "north": 684.87, "width": 1844.75, "height": 1048.35}, "outer": "terrain/outer.json", "feather": 110, "reliefMin": 2450, "reliefRange": 850},
   "imagery": {"provider": "esri", "fallbackProvider": "esri", "providers": {"esri": {"url": "https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}?blankTile=false", "minZoom": 8, "maxZoom": 18, "attribution": "Esri, Maxar, Earthstar Geographics ve GIS User Community", "creditUrl": "https://www.esri.com/en-us/legal/terms/data-attributions"}, "maptiler": {"url":"https://api.maptiler.com/tiles/satellite-v2/{z}/{x}/{y}.jpg?key={key}","requiresKey":true,"minZoom":8,"maxZoom":19,"attribution":"© MapTiler · © Maxar Technologies","creditUrl":"https://www.maptiler.com/copyright/"}}, "local": null,

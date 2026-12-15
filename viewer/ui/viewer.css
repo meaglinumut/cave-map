@@ -66,9 +66,15 @@ nav button[aria-pressed=true]{color:#143852;border-color:#143852;font-weight:600
 #scale span{position:relative;top:-8px}
 #credits{text-align:right;max-width:min(29%,360px);font-size:9px;line-height:1.2}
 #credits a{display:inline;color:inherit;border:0;padding:0;font-size:inherit;text-decoration:underline}
-#viewport .world-label{position:absolute;z-index:1;transform:translate(-50%,-100%);background:#fffe;color:#1d485f;border:1px solid #c5d4dd;border-radius:3px;padding:4px 7px;pointer-events:none;white-space:nowrap;font:12px Arial,sans-serif}
-#viewport .world-label.entrance{color:#aa3523;border-color:#d6a69b;font-weight:600}
-#viewport .world-label.cave-spot{color:#59466e;border-color:#cfc3d9}
+#viewport .world-label{position:absolute;z-index:1;transform:translate(-50%,-100%);color:white;pointer-events:none;white-space:nowrap;font:700 13px Arial,sans-serif;text-shadow:0 1px 3px #101b24,0 2px 5px #11212caa}
+#viewport .world-marker{position:absolute;z-index:1;width:22px;height:22px;transform:translate(-50%,-50%);pointer-events:none;color:#bf73f5;fill:currentColor;stroke:#253148;stroke-width:.9;filter:drop-shadow(0 1px 1px #17232dcc)}
+#viewport .marker-entrance{width:19px;height:19px;color:#ee583e;stroke:#fff;stroke-width:2}
+#viewport .marker-tent{width:27px;height:27px;color:#ffb840}
+#viewport .marker-summit{width:24px;height:24px;color:#ff976b}
+#viewport .marker-lake{color:#73d7ff}
+#viewport .marker-water{color:#36dcec}
+#viewport .marker-place{width:17px;height:17px;color:#bde88b}
+@media(max-width:540px){#viewport .world-label{font-size:12px}}
 .profile-axis{pointer-events:none}
 dialog{width:min(410px,92vw);padding:24px;color:#193955;line-height:1.55}
 dialog::backdrop{background:#13263166}
