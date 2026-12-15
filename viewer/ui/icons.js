@@ -9,7 +9,6 @@ const markerPaths={
   summit:'M1 20 10 4l4 7 3-5 6 14zM7 12l3-5 3 5-3-1z',
   lake:'M2 7c2.5-2.4 4.3-2.4 6.7 0s4.2 2.4 6.6 0c2.4-2.4 4.2-2.4 6.7 0v2.8c-2.5-2.4-4.3-2.4-6.7 0s-4.2 2.4-6.6 0C6.3 7.4 4.5 7.4 2 9.8zm0 7c2.5-2.4 4.3-2.4 6.7 0s4.2 2.4 6.6 0c2.4-2.4 4.2-2.4 6.7 0v2.8c-2.5-2.4-4.3-2.4-6.7 0s-4.2 2.4-6.6 0c-2.4-2.4-4.2-2.4-6.7 0z',
   water:'M12 2C8 8 5 11 5 15a7 7 0 0 0 14 0c0-4-3-7-7-13zm-4 13h2a2 2 0 0 0 2 2v2a4 4 0 0 1-4-4z',
-  entrance:'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z',
   place:'M12 5a7 7 0 1 0 0 14 7 7 0 0 0 0-14z'
 };
 
@@ -23,7 +22,7 @@ function icon(d){
 
 // Screen-space symbols stay above the depth buffer. Label collisions never hide the symbol.
 export function mapAnnotation(viewport,point,name,kind,priority,title){
-  const marker=icon(markerPaths[kind]);
+  const marker=icon(markerPaths[kind==='entrance'?'cave':kind]);
   marker.classList.add('world-marker',`marker-${kind}`);
   marker.firstElementChild.setAttribute('fill-rule','evenodd');
   const element=document.createElement('div');element.className='world-label';element.textContent=name;

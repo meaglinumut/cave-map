@@ -49,6 +49,14 @@ export function profileOverlay(viewport,datum,survey,elevation,world) {
         const a=project(world(p)),b=project(world([p[0],p[1],z]));
         ctx.beginPath();ctx.moveTo(...a);ctx.lineTo(...b);ctx.setLineDash([4,3]);ctx.strokeStyle='#9b3c29';ctx.lineWidth=1.6;ctx.stroke();ctx.setLineDash([]);
         for(const [x,y] of [a,b]){ctx.beginPath();ctx.arc(x,y,3.7,0,Math.PI*2);ctx.fillStyle='#9b3c29';ctx.fill();}
+        if(b[0]>=0&&b[0]<=width&&b[1]>=0&&b[1]<=height){
+          const text=`${format(Math.abs(z-p[2]),2)} m`;
+          ctx.font='600 13px Arial';
+          const w=ctx.measureText(text).width+20,h=25;
+          const x=Math.max(5,Math.min(width-w-5,b[0]-w/2)),y=Math.max(4,b[1]-h-9);
+          ctx.fillStyle='#fffffff5';ctx.beginPath();ctx.roundRect(x,y,w,h,7);ctx.fill();
+          ctx.fillStyle='#143f5b';ctx.textBaseline='middle';ctx.fillText(text,x+10,y+h/2);ctx.textBaseline='alphabetic';
+        }
       }
     }
     ctx.lineWidth=1;

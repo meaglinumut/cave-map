@@ -210,7 +210,7 @@ async function main(){
     }
     if(imageCredit)imageCredit.hidden=!state.satellite||state.relief||!state.terrain||mode==='profile';
     if(originalCredit)originalCredit.hidden=!state.satellite||state.relief||!state.terrain||mode==='profile'||!stats.originalTiles;
-    if(osmCredit)osmCredit.hidden=!state.context&&!state.lakes;
+    if(osmCredit)osmCredit.hidden=mode==='profile'||(!state.context&&!state.lakes);
     if(mode==='profile'){
       const az=(Math.round(viewer.view.azimuth)+360)%360;
       azimuth.value=az;azimuthValue.textContent=`${az}°`;
@@ -227,7 +227,8 @@ async function main(){
     const labels=[];
     function positionAnnotation(label,enabled){
       const pos=enabled?viewer.project(label.point,cam):null;
-      label.marker.hidden=label.element.hidden=!pos?.inside;
+      label.marker.toggleAttribute('hidden',!pos?.inside);
+      label.element.hidden=!pos?.inside;
       if(!pos?.inside)return;
       label.marker.style.left=`${pos.x}px`;
       label.marker.style.top=`${pos.y}px`;
