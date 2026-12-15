@@ -1,5 +1,7 @@
 import * as T from 'three';
-import {read, geographicFrame, adaptSurvey, format} from './data.js';
+import {read, geographicFrame, adaptSurvey, loadVolume, format} from './data.js';
+import {branchRoutes,branchControls,fitView} from './branches.js';
+import {sectionAzimuth} from './section.js';
 import {buildScene} from './scene.js';
 import {elevationModel, createTerrain} from './terrain.js';
 import {layerControls} from './layers.js';
@@ -17,7 +19,9 @@ async function main(){
   renderIcons();get('info').onclick=()=>get('help').showModal();
   const config=await read(manifestUrl), url=path=>new URL(path,manifestUrl);
   document.title=`${config.title} · BÜMAK`; get('subtitle').textContent=config.subtitle;
-  const data=adaptSurvey(await read(url(config.survey.url)));
+  const data=adaptSurvey(await read(url(config.survey.url)),config.survey);
+  const mainRoute=data.parts?branchRoutes(data,config.survey):null,nav=config.navigation??{};
+  let part=null,markBranch;
   const frame=geographicFrame(config.frame), datum=config.survey.entranceElevation;
   const elevation=await elevationModel(config.terrain,data,manifestUrl,report);
   let queued=0, dead=false, ready=false;
@@ -95,13 +99,14 @@ async function main(){
   if(config.route)read(url(config.route)).then(collection=>addGeo(collection,'route')).catch(e=>report(`Kamp yolu açılamadı · ${e.message}`));
   if(config.context)read(url(config.context)).then(collection=>{addGeo(collection,'context');addGeo(collection,'lakes');}).catch(e=>report(`Çevre verisi açılamadı · ${e.message}`));
   if(config.caves)read(url(config.caves)).then(collection=>addGeo(collection,'caves')).catch(e=>report(`Bolkar mağara noktaları açılamadı · ${e.message}`));
-  if(config.survey.mesh)read(url(config.survey.mesh),'arrayBuffer').then(bytes=>viewer.loadMesh(bytes,config.survey.meshVertices)).catch(e=>report(`Hacim modeli açılamadı · ${e.message}`));
+  if(config.survey.mesh)loadVolume(config.survey,url).then(mesh=>viewer.loadMesh(...mesh)).catch(e=>report(`Hacim modeli açılamadı · ${e.message}`));
 
   const inlet=data.stations.find(s=>s.id===config.survey.entranceId);
   const inletLabel=inlet?mapAnnotation(viewport,viewer.world(inlet.point),config.survey.entranceLabel??'Giriş','entrance',-1):null;
   if(inlet)get('subtitle').textContent=`${format(inlet.lat,6)}° K · ${format(inlet.lon,6)}° D`;
+  const places=data.marks?.map(([name,p])=>mapAnnotation(viewport,viewer.world(p),name,'place',1))??[];
   let selected=null,tapFocus=null,hover=-1,trailPosition=null,activeCamera=null;
-  function availableStation(){return controls.state.model||controls.state.centerline||controls.state.mainline||controls.state.stations;}
+  function availableStation(){return controls.state.cave&&(controls.state.model||controls.state.centerline||controls.state.mainline||controls.state.stations);}
   function hit(event){
     if(!activeCamera||!availableStation())return -1;
     const bounds=viewport.getBoundingClientRect();
@@ -116,6 +121,10 @@ async function main(){
       const rows=[['Ölçüm kotu',selected.point[2]],['Yüzey kotu (DEM)',z],['Düşey fark',z===null?null:z-selected.point[2]]];
       const info=get('station-info');info.replaceChildren();
       for(const [name,value] of rows){const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=name;dd.textContent=value===null?'—':`${format(value,2)} m`;info.append(dt,dd);}
+      if(data.parts){
+        const xy=document.createElement('small');xy.style.gridColumn='1/-1';
+        xy.textContent=`${format(selected.lat,6)}° K · ${format(selected.lon,6)}° D`;info.append(xy);
+      }
     }
     invalidate();
   }
@@ -129,43 +138,146 @@ async function main(){
     profileBranch.onchange=()=>{currentProfile=profiles[Number(profileBranch.value)];get('profile-preset').textContent=currentProfile.label;setView('profile');};
   }
   const viewButtons=[...document.querySelectorAll('[data-view]')];
-  function setView(name){
+  const sectionControls=get('section-controls'),sectionSelect=get('section-route');
+  const sections=[];
+  let lastSection=data.sections?.[0]??null;
+  if(sectionSelect){
+    function group(label,items){
+      const options=document.createElement('optgroup');options.label=label;
+      for(const item of items){
+        const option=new Option(item?.name??'Tüm mağara',sections.length);
+        options.append(option);sections.push(item);
+      }
+      sectionSelect.append(options);
+    }
+    group('Girişten başlayan kesitler',data.sections);
+    group('Genel ve tek kol kesitleri',[null,...data.parts.filter(p=>p.sectionPath)]);
+    sectionSelect.onchange=()=>{
+      changePart(sections[Number(sectionSelect.value)]);
+      setView('section');
+    };
+  }
+  function changePart(next){
+    part=next;viewer.focus(part);markBranch(part);select(-1);hover=-1;
+    currentProfile={...config.views.profile,azimuth:part?.azimuth??config.views.profile.azimuth};
+    get('profile-preset').textContent=part?'Sıfırla':currentProfile.label;
+    get('profile-preset').title='Varsayılan yön · '+currentProfile.azimuth+'°';
+    setupTrail();
+  }
+  function showCave(){
+    for(const key of ['cave','xray'])if(!controls.state[key])get(key).click();
+    if(!controls.state.centerline)get('layer-centerline').click();
+  }
+  if(data.parts){
+    markBranch=branchControls(get,data,controls,next=>{
+      changePart(next);showCave();
+      setView(['profile','top','section'].includes(viewer.mode)?viewer.mode:'cave');
+    },point=>{
+      changePart(null);showCave();if(!controls.state.places)get('layer-places').click();
+      setView('cave',{target:[point[0],point[1],point[2]-datum],width:118,height:115,azimuth:180,elevation:45.84});
+    });
+    markBranch(null);
+  }
+  function setView(name,override){
+    if(data.parts){
+      if(part?.fromEntrance&&!['section','profile'].includes(name))changePart(null);
+      if(name==='area'&&part)changePart(null);
+      if(sectionControls){
+        sectionControls.hidden=name!=='section';
+        if(name==='section'){
+          if(!part&&viewer.mode!=='section'&&lastSection)changePart(lastSection);
+          if(part&&!part.sectionPath)changePart(data.parts.find(p=>p.minor&&p.sectionPath));
+          lastSection=part;
+          sectionSelect.value=sections.indexOf(part);
+          const trail=part?.trail??mainRoute;
+          get('section-length').textContent=format(trail.length)+' m';
+          sectionSelect.title=trail.stations[0].id+' → '+trail.stations.at(-1).id;
+        }
+      }
+      select(-1);
+      if(name==='section'&&!controls.state.terrain)get('terrain').click();
+      if(innerWidth<=1000)controls.panelOpen(false);
+    }
     viewButtons.forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.view===name)));
     get('profile').hidden=name!=='profile';
     hover=-1;
-    viewer.preset(name,true,name==='profile'?currentProfile:undefined);
+    const fitMode=part&&name==='cave'&&config.views.branch?'branch':name;
+    const sectionAngle=name==='section'?sectionAzimuth(part?.sectionPath??data.main):undefined;
+    const fit=data.parts&&name!=='area'&&!config.views[fitMode].target?fitView(config,data,elevation,part,fitMode,sectionAngle):null;
+    viewer.preset(name,true,override??fit??(name==='profile'?currentProfile:undefined));
   }
-  for(const button of viewButtons)button.onclick=()=>setView(button.dataset.view);
-  azimuth.oninput=()=>viewer.move({...viewer.view,azimuth:Number(azimuth.value)},false);
-  get('profile-preset').onclick=()=>viewer.move({...viewer.view,azimuth:currentProfile.azimuth},true);
+  for(const button of viewButtons)button.onclick=()=>{
+    if(part&&button.dataset.view==='cave'&&config.views.branch)changePart(null);
+    setView(button.dataset.view);
+  };
+  function rotateProfile(angle,animate){
+    hover=-1;
+    if(data.parts)viewer.preset('profile',animate,fitView(config,data,elevation,part,'profile',angle));
+    else viewer.move({...viewer.view,azimuth:angle},animate);
+  }
+  azimuth.oninput=()=>rotateProfile(Number(azimuth.value),false);
+  get('profile-preset').onclick=()=>rotateProfile(currentProfile.azimuth,true);
   get('close-station').onclick=()=>select(-1);
 
-  try{
-    const trail=createTrail(data,config.survey), slider=get('progress');
+  function setupTrail(){
+    const trail=part?part.trail:mainRoute??createTrail(data,config.survey), slider=get('progress');
+    get('trail').hidden=!trail;
+    trailPosition=null;
+    if(!trail){
+      if(innerWidth>1000)controls.panelOpen(true);
+      get('minor').parentElement.open=true;
+      return;
+    }
+    if(data.parts){
+      get('entrance').textContent=part&&!part.fromEntrance?'Başlangıç':'Giriş';
+      get('bottom').textContent=part?.fromEntrance?'Hat sonu':part?'Kol sonu':config.survey.destinationLabel;
+      get('entrance').title=trail.stations[0].id;get('bottom').title=trail.stations.at(-1).id;
+      slider.setAttribute('aria-label',trail.stations[0].id+' – '+trail.stations.at(-1).id+' · mesafe');
+    }
     slider.max=trail.length;
-    function update(distance,animate){
+    let progress=0;
+    function display(distance){
       const current=trail.at(distance);slider.value=current.distance;
       get('trail-value').textContent=`İst. ${current.station.id} · ${format(current.point[2],1)} m · ${format(current.distance,1)} m`;
-      trailPosition=current.point;
-      if(animate!==null)viewer.follow(current.point,animate);
+      progress=current.distance;trailPosition=current.point;
       invalidate();
+      return current.point;
+    }
+    function update(distance,animate){
+      const start=progress;
+      const tracking=animate&&nav.trailMinMs?
+        {metres:Math.abs(distance-start),at:t=>display(start+(distance-start)*t)}:null;
+      const point=display(distance);
+      if(animate!==null)viewer.follow(point,animate,tracking);
     }
     slider.oninput=()=>update(Number(slider.value),false);
     get('entrance').onclick=()=>update(0,true);
     get('bottom').onclick=()=>update(trail.length,true);
     update(0,null);
-  }catch(error){get('trail').hidden=true;report(error.message);}
+  }
+  try{setupTrail();}catch(error){get('trail').hidden=true;report(error.message);}
 
   get('plus').onclick=()=>viewer.zoom(.76);get('minus').onclick=()=>viewer.zoom(1.31);
-  get('reset').onclick=()=>setView(viewer.mode);get('north').onclick=()=>viewer.move({...viewer.view,azimuth:0},true);
+  get('reset').onclick=()=>setView(viewer.mode);get('north').onclick=()=>viewer.move({...viewer.view,azimuth:nav.orthographic?180:0},true);
   get('fullscreen').onclick=()=>{
     const request=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.();
     request?.catch(()=>report('Tam ekran açılmadı.'));
   };
   const pointers=new Map();let moved=false;
   viewport.oncontextmenu=event=>event.preventDefault();
-  viewport.onwheel=event=>{event.preventDefault();viewer.zoom(Math.exp(Math.max(-160,Math.min(160,event.deltaY))*.002));};
-  viewport.onpointerdown=event=>{viewport.focus({preventScroll:true});viewport.setPointerCapture(event.pointerId);viewer.stop();pointers.set(event.pointerId,event);moved=pointers.size>1;};
+  function zoomAt(f,event){
+    if(!nav.orthographic)return viewer.zoom(f);
+    const r=viewport.getBoundingClientRect();
+    viewer.zoom(f,event.clientX-r.left,event.clientY-r.top);
+  }
+  viewport.onwheel=event=>{
+    event.preventDefault();
+    const limit=nav.wheel?240:160,delta=event.deltaY*(nav.wheel&&event.deltaMode?18:1);
+    zoomAt(Math.exp(Math.max(-limit,Math.min(limit,delta))*(nav.wheel??.002)),event);
+  };
+  viewport.onpointerdown=event=>{
+    if(data.parts&&innerWidth<=1000)controls.panelOpen(false);
+    viewport.focus({preventScroll:true});viewport.setPointerCapture(event.pointerId);viewer.stop();if(controls.state.terrain)viewer.pivot(elevation);pointers.set(event.pointerId,event);moved=pointers.size>1;};
   viewport.onpointermove=event=>{
     const previous=pointers.get(event.pointerId);
     if(!previous){
@@ -180,14 +292,14 @@ async function main(){
     if(pointers.size===2){
       const other=[...pointers.values()].find(p=>p.pointerId!==event.pointerId);
       const gap=p=>Math.hypot(p.clientX-other.clientX,p.clientY-other.clientY);
-      viewer.zoom(Math.max(1,gap(previous))/Math.max(1,gap(event)));viewer.pan(dx/2,dy/2);
+      zoomAt(Math.max(1,gap(previous))/Math.max(1,gap(event)),{clientX:(previous.clientX+other.clientX)/2,clientY:(previous.clientY+other.clientY)/2});viewer.pan(dx/2,dy/2);
     }else if(viewer.mode==='profile'||event.buttons===2||event.shiftKey)viewer.pan(dx,dy);
     else viewer.orbit(dx,dy);
   };
   viewport.onpointerup=event=>{if(pointers.delete(event.pointerId)&&!moved&&event.button===0)select(hit(event),event.pointerType!=='mouse');};
   viewport.onpointerleave=()=>{if(hover!==-1){hover=-1;invalidate();}};
   viewport.onpointercancel=event=>pointers.delete(event.pointerId);
-  viewport.ondblclick=()=>viewer.zoom(.69);
+  viewport.ondblclick=event=>zoomAt(nav.doubleClick?1/nav.doubleClick:.69,event);
   viewport.onkeydown=event=>{
     const directions={ArrowUp:[0,18],ArrowDown:[0,-18],ArrowLeft:[18,0],ArrowRight:[-18,0]};
     if(event.key in directions){event.preventDefault();const step=directions[event.key];if(viewer.mode==='profile'||event.shiftKey)viewer.pan(...step);else viewer.orbit(...step);}
@@ -197,9 +309,10 @@ async function main(){
 
   function draw(){
     queued=0;if(!viewer.width||!viewer.height)return;
-    const state=controls.state, mode=viewer.mode, cam=viewer.camera(state.terrain&&state.opacity>0?elevation.sample:null);
+    const state=controls.state.cave?controls.state:{...controls.state,model:false,centerline:false,mainline:false,stations:false,entrance:false,walls:false,ends:false,places:false}, mode=viewer.mode, cam=viewer.camera(state.terrain&&state.opacity>0?elevation.sample:null);
     activeCamera=cam;
-    const stats=terrain.update(cam,viewer.width,viewer.height,state,mode);
+    const stats=terrain.update(cam,viewer.width,viewer.height,state,mode,mode==='profile'?(part?.lines??data.lines):(part?.sectionPath??data.main));
+    viewport.dataset.terrainTiles=stats.rendered;
     viewport.dataset.imageryZoom=stats.finest;viewport.dataset.imageryTiles=stats.shown;
     viewport.dataset.originalImageryTiles=stats.originalTiles;
     viewport.dataset.cameraElevation=viewer.view.elevation.toFixed(1);
@@ -208,15 +321,15 @@ async function main(){
       if(tileError)status.textContent='Uydu karoları alınamadı. Rölyef görünümü kullanılabilir.';
       status.hidden=!tileError;
     }
-    if(imageCredit)imageCredit.hidden=!state.satellite||state.relief||!state.terrain||mode==='profile';
+    if(imageCredit)imageCredit.hidden=!state.satellite||state.relief||!state.terrain||(mode==='profile'&&!stats.rendered);
     if(originalCredit)originalCredit.hidden=!state.satellite||state.relief||!state.terrain||mode==='profile'||!stats.originalTiles;
     if(osmCredit)osmCredit.hidden=mode==='profile'||(!state.context&&!state.lakes);
     if(mode==='profile'){
-      const az=(Math.round(viewer.view.azimuth)+360)%360;
+      const az=((Math.round(viewer.view.azimuth)%360)+360)%360;
       azimuth.value=az;azimuthValue.textContent=`${az}°`;
     }
     const focus=availableStation()?(data.stations[hover]??tapFocus):null;
-    profile(mode==='profile',cam,viewer.width,viewer.height,Number(azimuth.value),focus);
+    profile(mode==='profile',cam,viewer.width,viewer.height,Number(azimuth.value),focus,state.cave?(part?.lines??data.lines):[]);
     profileStatus.hidden=mode!=='profile';
     get('north').hidden=mode==='profile';
     if(mode==='profile'){
@@ -234,7 +347,8 @@ async function main(){
       label.marker.style.top=`${pos.y}px`;
       labels.push({...label,pos});
     }
-    if(inletLabel)positionAnnotation(inletLabel,state.entrance);
+    if(inletLabel)positionAnnotation(inletLabel,state.entrance&&(!['profile','section'].includes(mode)||!part||part.indices.has(data.stations.indexOf(inlet))));
+    for(const place of places)positionAnnotation(place,state.places&&!(['profile','section'].includes(mode)&&part));
     for(const group of geodata){
       const enabled=state[group.type]&&mode!=='profile';
       group.object.visible=enabled&&state.terrain;
@@ -242,7 +356,7 @@ async function main(){
     }
     if(labels.length){
       const bounds=viewport.getBoundingClientRect();
-      const controls=[...document.querySelectorAll('.surface,#trail,#profile,#tools,#north,#layers,#station')].filter(node=>!node.hidden);
+      const controls=[...document.querySelectorAll('#section-controls,.surface,#quick,#trail,#profile,#tools,#north,#layers,#station')].filter(node=>!node.hidden);
       const occupied=[...controls,...labels.map(label=>label.marker)].map(node=>{
         const r=node.getBoundingClientRect();return {left:r.left-bounds.left,right:r.right-bounds.left,top:r.top-bounds.top,bottom:r.bottom-bounds.top};
       });
@@ -259,13 +373,14 @@ async function main(){
         element.hidden=!placed;
       }
     }
-    get('needle').style.transform=`rotate(${-viewer.view.azimuth-(mode==='profile'?180:0)}deg)`;
+    get('needle').style.transform=`rotate(${nav.orthographic?180-viewer.view.azimuth:-viewer.view.azimuth-(mode==='profile'?180:0)}deg)`;
     const distance=cam.position.distanceTo(viewer.view.target);
     const perPixel=cam.isOrthographicCamera?(cam.right-cam.left)/viewer.width:2*distance*Math.tan(cam.fov*Math.PI/360)/viewer.height;
-    const unit=10**Math.floor(Math.log10(perPixel*95));
-    const bar=([5,2,1].find(v=>v*unit<=perPixel*95)??1)*unit;
-    get('scale').style.width=`${bar/perPixel}px`;get('scale').firstElementChild.textContent=`${format(bar)} m`;
-    viewer.render(cam,state,trailPosition,elevation);
+    const scaleWidth=data.parts&&innerWidth<600?60:95;
+    const unit=10**Math.floor(Math.log10(perPixel*scaleWidth));
+    const bar=([5,2,1].find(v=>v*unit<=perPixel*scaleWidth)??1)*unit;
+    get('scale').style.width=`${bar/perPixel}px`;get('scale').firstElementChild.textContent=`${format(bar,bar<1?1:0)} m`;
+    viewer.render(cam,state,state.cave?trailPosition:null,elevation);
   }
   window.addEventListener('pagehide',event=>{
     if(event.persisted)return;

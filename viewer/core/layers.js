@@ -1,17 +1,21 @@
 export function layerControls(get, update, config) {
-  const state = {terrain:true, satellite:true, relief:false, xray:true, opacity:1};
+  const state = {cave:true,terrain:true, satellite:true, relief:false, xray:true, opacity:1};
   function changed() { update(state); }
-  for (const name of ['terrain','xray']) {
+  for (const name of ['terrain','xray','cave']) {
+    if(!get(name))continue;
     get(name).addEventListener('change', event => { state[name] = event.target.checked; changed(); });
   }
   const toggleRows=[
-    ['model','V3 hacim modeli','#af652e',true,config.survey.mesh],
+    ['model',config.survey.modelLabel??'V3 hacim modeli','#af652e',true,config.survey.mesh],
     ['centerline','Mağara: ölçüm hatları','#143f5b',true,true],
-    ['mainline','Ana ölçüm hattı','#e17828',false,true,'dash'],
+    ['mainline','Ana ölçüm hattı','#e17828',false,!config.survey.branches,'dash'],
     ['stations','İstasyonlar','#143f5b',false,true,'dot'],
     ['entrance','Giriş noktası','#bf371e',true,config.survey.entranceId!==undefined,'dot'],
     ['bottom','En düşük istasyon','#137768',false,config.survey.bottomId!==undefined,'dot'],
     ['bottomGap','En düşük istasyon DEM farkı','#137768',false,config.survey.bottomId!==undefined,'dash'],
+    ['places','Önemli noktalar','#713226',false,config.survey.branches,'dot'],
+    ['walls','Duvar atışları','#886354',false,config.survey.branches,'dash'],
+    ['ends','Duvar noktaları','#72422b',false,config.survey.branches,'dot'],
     ['contours','Eşyükselti eğrileri · 50 m','#756853',false,true,'dash'],
     ['route','Kamp yolu ve kamp','#ec4397',true,config.route],
     ['lakes','Göl sınırları','#478da1',true,config.context],
@@ -31,7 +35,10 @@ export function layerControls(get, update, config) {
   for (const name of ['satellite','relief']) {
     const button = get(name);
     button.addEventListener('click', () => {
-      state[name] = !state[name];
+      if(config.surfaceSelector){
+        state.satellite=name==='satellite';state.relief=!state.satellite;
+        for(const key of ['satellite','relief'])get(key).setAttribute('aria-pressed',String(state[key]));
+      }else state[name] = !state[name];
       button.setAttribute('aria-pressed', String(state[name]));
       changed();
     });

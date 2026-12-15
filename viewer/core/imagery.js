@@ -21,6 +21,9 @@ export function imageryCache(config, invalidate, anisotropy=1) {
   }
   const enabled = Boolean(provider && (!provider.requiresKey || key));
   const entries = new Map();
+  // Keep the small, bounded overview resident. Split only after its
+  // texture is available; higher levels can then refine independently.
+  const base=config.baseZoom, capacity=base?160:100;
   let frame = 0, active = 0, disposed = false;
 
   function queue(tile) {
@@ -48,7 +51,7 @@ export function imageryCache(config, invalidate, anisotropy=1) {
           if (disposed || controller.signal.aborted) { bitmap.close(); return; }
           const texture = new Texture(bitmap);
           texture.flipY = false;
-          entry.texture = filterImagery(texture,anisotropy);
+          entry.texture = filterImagery(texture,anisotropy);entry.ready=performance.now();
         }).catch(error => {
           if (error.name !== 'AbortError') entry.retry = performance.now() + 30000;
         }).finally(() => { delete entry.controller; active--; if (!disposed) { invalidate(); start(); } });
@@ -59,6 +62,12 @@ export function imageryCache(config, invalidate, anisotropy=1) {
     provider, enabled,
     get unavailable(){return enabled&&[...entries.values()].some(entry=>entry.last===frame&&entry.retry);},
     begin() { frame++; },
+    request(tile){
+      if(!enabled||tile.z>provider.maxZoom)return null;
+      const entry=queue(tile);
+      entry.priority=tile.z===base?5:3;
+      return entry;
+    },
     find(tile) {
       if (!enabled) return null;
       const min = Math.max(provider.minZoom, Math.min(tile.z, 10));
@@ -68,7 +77,7 @@ export function imageryCache(config, invalidate, anisotropy=1) {
       for (let z = max; z >= min; z--) {
         const factor = 2 ** (tile.z - z), x = Math.floor(tile.x / factor), y = Math.floor(tile.y / factor);
         const source={z,x,y}, entry=z===max?queue(source):entries.get(id(source));
-        if(entry?.texture){entry.last=frame;return {texture:entry.texture,x:tile.x/factor-x,y:1-(tile.y/factor-y)-1/factor,scale:1/factor,z};}
+        if(entry?.texture){entry.last=frame;return {texture:entry.texture,ready:entry.ready,x:tile.x/factor-x,y:1-(tile.y/factor-y)-1/factor,scale:1/factor,z};}
         if(z===max) entry.priority=entry.retry?0:2;
         if(z<max&&!fallback&&!entry?.retry)fallback=source;
       }
@@ -76,9 +85,9 @@ export function imageryCache(config, invalidate, anisotropy=1) {
       return null;
     },
     end() {
-      for (const [name, entry] of entries) if (entry.last < frame - 3 && entry.controller) { entries.delete(name); release(entry); }
-      const idle = [...entries].filter(([,e]) => e.last < frame - 1).sort((a,b) => a[1].last - b[1].last);
-      for (const [name, entry] of idle.slice(0, Math.max(0, entries.size - 100))) { entries.delete(name); release(entry); }
+      for (const [name, entry] of entries) if (entry.last < frame - (base?16:3) && entry.controller && entry.tile.z!==base) { entries.delete(name); release(entry); }
+      const idle = [...entries].filter(([,e]) => e.last < frame - 1 && e.tile.z!==base).sort((a,b) => a[1].last - b[1].last);
+      for (const [name, entry] of idle.slice(0, Math.max(0, entries.size - capacity))) { entries.delete(name); release(entry); }
       start();
     },
     dispose() { disposed = true; for (const entry of entries.values()) release(entry); entries.clear(); }

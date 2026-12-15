@@ -84,3 +84,42 @@ dialog::backdrop{background:#13263166}
 @media(max-width:760px){header,footer{padding:0 10px}.row{gap:6px}h1{font-size:20px}small{font-size:10px}.wide{display:none}#layers-button{width:42px;padding:0}nav{left:auto;right:8px;bottom:14px;transform:none;gap:0}nav button{padding:0 7px;font-size:12px;gap:4px}nav svg{width:15px}#tools,#north{right:3px}#tools button{width:29px}#layers{width:min(var(--panel),100%)}.station{width:194px;font-size:12px;padding:11px;bottom:calc(var(--footer) + 52px)}#credits{position:absolute;bottom:2px;right:4px;max-width:calc(100% - 16px);font-size:8px;line-height:1}}
 @media(max-width:540px){nav svg{display:none}h1{font-size:17px}#north{width:38px}#north svg{width:27px}#profile-status{max-width:85%}.strip{gap:4px}#trail input{width:60px}.strip output{font-size:10px}}
 @media(max-height:470px){:root{--header:59px;--footer:42px}.surface,#north{top:65px}#profile{top:65px}#profile-status{top:103px}#tools button{min-height:27px;height:27px}nav{bottom:1px}#trail{bottom:calc(var(--footer) + 5px)}}
+
+/* Optional branch navigation */
+#quick{position:fixed;z-index:2;left:12px;top:calc(var(--header) + 9px);min-height:36px;font-size:13px}
+.layers-open #quick{display:none}
+.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+.choices button{border:1px solid var(--edge);border-left:4px solid var(--key,#314b62);padding:6px 7px;min-height:31px;font-size:12px;text-align:left;justify-content:flex-start}
+.choices button[aria-pressed=true]{background:#e7eff4;color:#1e435b}
+#branches button:first-child{grid-column:1/-1}
+.branched summary{cursor:pointer;margin-bottom:8px}
+.branched details+h2{margin-top:18px}
+.branched #profile-status{top:calc(var(--header) + 53px);left:10px}
+.branched #profile-branch{max-width:125px;color:inherit;border:1px solid #bdcad3;background:#fff;padding:4px;font:inherit}
+.branched #status{top:auto;bottom:calc(var(--footer) + 56px)}
+.branched #viewport .marker-place{color:#713226}
+.branched .station small{letter-spacing:0}
+.branched #help{max-height:85dvh;overflow:auto}
+@media(max-width:1050px){.branched #credits{position:absolute;bottom:2px;right:4px;max-width:90%;font-size:8px}}
+@media(max-width:930px){.branched .surface{left:auto;right:66px}.branched #profile-status{top:calc(var(--header) + 93px)}}
+@media(max-width:600px){
+  .branched .strip{max-width:calc(100vw - 12px);gap:3px}
+  .branched .strip button{padding:0 4px}
+  .branched #profile-branch{max-width:96px}
+  .branched #profile label{display:none}
+  .branched #trail{flex-wrap:wrap;justify-content:center;width:min(325px,96vw)}
+  .branched #trail input{width:115px}
+  .branched #trail-value{width:100%;text-align:center;padding-bottom:4px;font-size:11px}
+  .branched .station{bottom:calc(var(--footer) + 74px)}
+  .branched nav svg{display:none}
+  .branched nav button{padding:0 4px;font-size:11px}
+  .branched #scale{max-width:64px}
+  .branched #quick{max-width:39%;padding:0 5px;font-size:11px}
+}
+@media(max-height:470px){.branched #profile{top:calc(var(--header) + 5px)}.branched #profile-status{top:calc(var(--header) + 45px)}.branched:has(#profile:not([hidden])) .surface{display:none}}
+
+#section-controls{top:calc(var(--header) + 9px);min-height:36px;padding:4px 9px;gap:9px}
+#section-route{font:inherit;color:var(--ink);background:white;border:1px solid #bdcad3;border-radius:3px;padding:4px;min-width:0;max-width:265px}
+#section-length{min-width:44px;text-align:right}
+@media(max-width:930px){#section-controls{top:calc(var(--header) + 53px)}}
+@media(max-width:540px){#section-controls{width:calc(100vw - 20px)}#section-route{flex:1}#section-controls label{display:none}}

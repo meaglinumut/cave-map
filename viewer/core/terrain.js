@@ -1,4 +1,6 @@
 import * as T from 'three';
+import {profileBounds} from './profile.js';
+import {createSection} from './section.js';
 import {read, mercator, unmercator} from './data.js';
 import {imageryCache, filterImagery} from './imagery.js';
 
@@ -38,10 +40,22 @@ const vertexShader = `varying vec2 vUv; varying vec2 localUv; varying vec3 verte
 attribute vec2 overlayUv;
 void main(){vUv=uv;localUv=overlayUv;vertex=position;n=normal;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`;
 const fragmentShader = `varying vec2 vUv; varying vec2 localUv; varying vec3 vertex; varying vec3 n;
+uniform sampler2D parentPhoto,cutMask;
+uniform vec3 parentUv;
+uniform mat3 cutFrame;
+uniform vec4 profileRect;
+uniform float detail,cut;
 uniform sampler2D photo,overlay,originalNW,originalNE,originalSW,originalSE;
 uniform vec3 photoUv,orthoUv; uniform vec4 originalBounds,originalReady;
 uniform float satellite,localImage,tiledOrtho,relief,contours,opacity,zMin,zRange,datum;
 void main(){
+  if(cut>1.5){
+    vec2 xy=vec2(vertex.x,-vertex.z);
+    if(any(lessThan(xy,profileRect.xy))||any(greaterThan(xy,profileRect.zw)))discard;
+  }else if(cut>.5){
+    vec2 st=(cutFrame*vec3(vertex.x,-vertex.z,1.)).xy;
+    if(texture2D(cutMask,st).r>.5)discard;
+  }
   float light=dot(normalize(n),normalize(vec3(-.65,.78,-.32)));
   float r=clamp((vertex.y+datum-zMin)/zRange,0.,1.)*6.;
   vec3 ramp=mix(vec3(161.,105.,40.),vec3(189.,146.,90.),min(r,1.));
@@ -52,7 +66,7 @@ void main(){
   ramp=mix(ramp,vec3(40.,135.,161.),clamp(r-5.,0.,1.));
   vec3 shaded=pow(clamp(ramp/255.*(.64+.52*light),0.,1.),vec3(2.2));
   vec3 col=relief>.5?shaded:vec3(.20,.25,.27)*(.76+.3*light);
-  if(satellite>.5){col=texture2D(photo,photoUv.xy+vUv*photoUv.z).rgb; if(relief>.5)col*=.83+.24*light;}
+  if(satellite>.5){col=texture2D(photo,photoUv.xy+vUv*photoUv.z).rgb; if(detail<1.)col=mix(texture2D(parentPhoto,parentUv.xy+vUv*parentUv.z).rgb,col,detail); if(relief>.5)col*=.83+.24*light;}
   vec2 originalUV=(vec2(vertex.x,-vertex.z)-originalBounds.xy)/originalBounds.zw;
   if(all(greaterThanEqual(originalUV,vec2(0.)))&&all(lessThanEqual(originalUV,vec2(1.)))){
     bool east=originalUV.x>=.5,north=originalUV.y>=.5;
@@ -112,9 +126,15 @@ export function createTerrain({scene, renderer, model, frame, config, imagery, d
     }
     return true;
   }
-  const subdivisions=16;
+  const baseZoom=imagery.baseZoom;
+  const profileRect=new T.Vector4();
+  let profileSource;
+  const section=config.section?createSection(group,model,datum,config.section):null;
+  // Fixed ground sampling across texture LODs. Parent and child vertices
+  // share exactly the same Mercator grid so zoom never reshapes a ridge.
+  const subdivisions=z=>baseZoom?Math.max(4,64/2**(z-baseZoom)):16;
   function stitch(mx,my,neighbor,vertical){
-    const divisions=2**neighbor*subdivisions;
+    const divisions=2**neighbor*subdivisions(neighbor);
     const axis=vertical?my:mx,index=Math.floor(axis*divisions);
     const first=index/divisions,last=(index+1)/divisions;
     const a=vertical?localAt(mx,first):localAt(first,my);
@@ -125,7 +145,7 @@ export function createTerrain({scene, renderer, model, frame, config, imagery, d
     return [T.MathUtils.lerp(a[0],b[0],t),T.MathUtils.lerp(a[1],b[1],t),T.MathUtils.lerp(z1,z2,t)];
   }
   function mesh(tile,edges) {
-    const size = 2 ** tile.z, n = subdivisions, positions=[], normals=[], uvs=[], overlayUvs=[], indices=[], valid=[];
+    const size = 2 ** tile.z, n = subdivisions(tile.z), positions=[], normals=[], uvs=[], overlayUvs=[], indices=[], valid=[];
     const range = overlay?.bounds3857;
     const globe = Math.PI*6378137;
     for (let j=0;j<=n;j++) for (let i=0;i<=n;i++) {
@@ -133,7 +153,7 @@ export function createTerrain({scene, renderer, model, frame, config, imagery, d
       const vertical=(i===0&&edges[0]<tile.z)?edges[0]:(i===n&&edges[1]<tile.z)?edges[1]:null;
       const horizontal=(j===0&&edges[2]<tile.z)?edges[2]:(j===n&&edges[3]<tile.z)?edges[3]:null;
       const edge=vertical===null?horizontal:horizontal===null?vertical:Math.min(vertical,horizontal);
-      const coords=edge===null?null:stitch(mx,my,edge,edge===vertical);
+      const coords=baseZoom||edge===null?null:stitch(mx,my,edge,edge===vertical);
       const [easting,northing]=coords??localAt(mx,my);
       const height=coords?.[2]??model.sample(easting,northing);
       const inside = height !== null && easting>=west && easting<=east && northing>=south && northing<=north;
@@ -158,7 +178,7 @@ export function createTerrain({scene, renderer, model, frame, config, imagery, d
     const rim=[...Array.from({length:n},(_,i)=>i),...Array.from({length:n},(_,i)=>i*stride+n),
       ...Array.from({length:n},(_,i)=>n*stride+n-i),...Array.from({length:n},(_,i)=>(n-i)*stride)];
     const drop=Math.min(14,Math.max(1.5,Math.hypot(positions[n*3]-positions[0],positions[n*3+2]-positions[2])*.009));
-    for(let i=0;i<rim.length;i++){
+    for(let i=0;!baseZoom&&i<rim.length;i++){
       const a=rim[i],b=rim[(i+1)%rim.length];if(!valid[a]||!valid[b])continue;
       const start=positions.length/3;
       for(const index of [a,b])for(const depth of [0,drop]){
@@ -174,7 +194,8 @@ export function createTerrain({scene, renderer, model, frame, config, imagery, d
     geometry.setAttribute('uv',new T.Float32BufferAttribute(uvs,2));
     geometry.setAttribute('overlayUv',new T.Float32BufferAttribute(overlayUvs,2));
     geometry.setIndex(indices);
-    const uniforms = {photo:{value:null},overlay:{value:null},
+    const uniforms = {parentPhoto:{value:null},parentUv:{value:new T.Vector3()},detail:{value:1},
+      profileRect:{value:profileRect},cut:{value:0},cutMask:{value:null},cutFrame:{value:new T.Matrix3()},photo:{value:null},overlay:{value:null},
       originalNW:{value:null},originalNE:{value:null},originalSW:{value:null},originalSE:{value:null},originalBounds:{value:originalBounds},originalReady:{value:new T.Vector4()},
       photoUv:{value:new T.Vector3(0,0,1)},
       orthoUv:{value:new T.Vector3(0,0,1)},satellite:{value:0},localImage:{value:0},tiledOrtho:{value:0},relief:{value:0},contours:{value:0},opacity:{value:1},
@@ -184,22 +205,35 @@ export function createTerrain({scene, renderer, model, frame, config, imagery, d
     return result;
   }
 
-  const rootZoom=12, roots=[];
+  // An out-of-bounds probe must not create a fake cliff to entrance
+  // elevation. Clamp only LOD probes to the nearest DEM pixel centre.
+  function probe(x,y){
+    if(baseZoom&&!model.outer){
+      const {cols,rows,width,height,west,north}=model.local;
+      const dx=width/cols*.50001,dy=height/rows*.50001;
+      x=T.MathUtils.clamp(x,west+dx,west+width-dx);
+      y=T.MathUtils.clamp(y,north-height+dy,north-dy);
+    }
+    return model.sample(x,y)??datum;
+  }
+  const rootZoom=baseZoom??12, roots=[], split=new Set();
   const rootSize=2**rootZoom;
   for(let y=Math.floor(bounds[1]*rootSize);y<=Math.floor(bounds[3]*rootSize);y++)
     for(let x=Math.floor(bounds[0]*rootSize);x<=Math.floor(bounds[2]*rootSize);x++) roots.push({x,y,z:rootZoom});
   let frameNumber=0;
-  function visible(tile,camera,widthPx,height) {
+  function visible(tile,camera,widthPx,height,clipBand) {
     const n=2**tile.z;
     if((tile.x+1)/n<bounds[0]||tile.x/n>bounds[2]||(tile.y+1)/n<bounds[1]||tile.y/n>bounds[3]) return;
     const a=localAt(tile.x/n,tile.y/n),b=localAt((tile.x+1)/n,(tile.y+1)/n);
+    if(clipBand&&(a[0]>profileRect.z+4||b[0]<profileRect.x-4||
+      a[1]<profileRect.y-4||b[1]>profileRect.w+4))return;
     const width=Math.abs(a[0]-b[0]);
-    scratch.set((a[0]+b[0])/2,0,-(a[1]+b[1])/2);
+    scratch.set((a[0]+b[0])/2,baseZoom?config.reliefMin+config.reliefRange/2-datum:0,-(a[1]+b[1])/2);
     const radius=Math.hypot(width*.72,1000);
     if(!frustum.intersectsSphere(new T.Sphere(scratch,radius))) return;
     for(let j=0;j<3;j++)for(let i=0;i<3;i++){
       const [x,y]=localAt((tile.x+i/2)/n,(tile.y+j/2)/n);
-      projected[j*3+i].set(x,(model.sample(x,y)??datum)-datum,-y,1).applyMatrix4(matrix);
+      projected[j*3+i].set(x,probe(x,y)-datum,-y,1).applyMatrix4(matrix);
     }
     const xs=projected.filter(p=>p.w>camera.near);
     if(!xs.length)return;
@@ -229,29 +263,46 @@ export function createTerrain({scene, renderer, model, frame, config, imagery, d
     return tile.z;
   }
   return {provider:image.provider, enabled:image.enabled, maxAnisotropy, anisotropy,
-    update(camera,width,height,state,mode) {
+    update(camera,width,height,state,mode,lines) {
       frameNumber++;
       for(const item of tiles.values()) if(item.mesh) item.mesh.visible=false;
       const selected=[];
-      const draw = state.terrain && state.opacity>0 && mode!=='profile';
+      const clipBand=mode==='profile'&&state.cave&&config.profileBuffer>0;
+      const draw=state.terrain&&state.opacity>0&&(mode!=='profile'||!!clipBand);
+      if(draw&&clipBand&&profileSource!==lines){
+        profileSource=lines;
+        profileRect.fromArray(profileBounds(lines,config.profileBuffer,config.extent));
+      }
+      const cutting=section&&draw&&mode==='section';
+      section?.update(cutting,lines,state.opacity);
+
       image.begin();
       orthoCache?.begin();
       if(draw){
         matrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse); frustum.setFromProjectionMatrix(matrix);
-        const highest=Math.max(19,Math.min(22,overlay?.maxZoom??19)), dpr=renderer.getPixelRatio();
+        const highest=baseZoom?Math.min(baseZoom+4,Math.max(image.provider?.maxZoom??baseZoom,overlay?.maxZoom??0)):Math.max(19,Math.min(22,overlay?.maxZoom??19)), dpr=renderer.getPixelRatio();
         function visit(tile) {
-          const pixels=visible(tile,camera,width*dpr,height*dpr);
+          const pixels=visible(tile,camera,width*dpr,height*dpr,clipBand);
           if(pixels===undefined) return;
-          if(pixels>256&&tile.z<highest&&selected.length<(compact?90:140)) {
+          const key=tileKey(tile),threshold=baseZoom?(split.has(key)?265:340):256;
+          let refine=pixels>threshold&&tile.z<highest&&selected.length<(compact?90:140);
+          if(baseZoom){
+            if(state.satellite&&!state.relief){
+              const current=image.request(tile);
+              if(current&&!current.texture&&!current.retry)refine=false;
+            }else refine=false;
+            if(refine)split.add(key);else split.delete(key);
+          }
+          if(refine) {
             for(let y=0;y<2;y++)for(let x=0;x<2;x++)visit({x:tile.x*2+x,y:tile.y*2+y,z:tile.z+1});
           } else selected.push(tile);
         }
         roots.forEach(visit);
       }
       const selection=new Set(selected.map(tileKey));
-      let shown=0, finest=0;
+      let rendered=0,shown=0, finest=0;
       for(const tile of selected){
-        const edges=[[-1,0],[1,0],[0,-1],[0,1]].map(([dx,dy])=>neighbor(tile,dx,dy,selection));
+        const edges=baseZoom?[]:[[-1,0],[1,0],[0,-1],[0,1]].map(([dx,dy])=>neighbor(tile,dx,dy,selection));
         const key=`${tileKey(tile)}:${edges.join('/')}`;
         let item=tiles.get(key);
         if(!item){item={mesh:mesh(tile,edges),last:frameNumber};tiles.set(key,item);}
@@ -263,6 +314,19 @@ export function createTerrain({scene, renderer, model, frame, config, imagery, d
         const intersects=mercatorExtent&&tile.x/size<mercatorExtent[2]&&(tile.x+1)/size>mercatorExtent[0]&&tile.y/size<mercatorExtent[1]&&(tile.y+1)/size>mercatorExtent[3];
         const ortho=photoActive&&intersects?orthoCache?.find(tile):null;
         const material=item.mesh.material,u=material.uniforms;
+        u.cut.value=clipBand?2:+!!cutting;
+        if(cutting){u.cutMask.value=section.mask;u.cutFrame.value.copy(section.matrix);}
+        u.detail.value=1;u.parentPhoto.value=null;
+        if(baseZoom&&tex&&tex.z>baseZoom&&tex.z===tile.z){
+          const fade=Math.min(1,(performance.now()-tex.ready)/180);
+          if(fade<1){
+            const parent=image.request({x:tile.x>>1,y:tile.y>>1,z:tile.z-1});
+            if(parent?.texture){
+              u.parentPhoto.value=parent.texture;u.parentUv.value.set((tile.x%2)*.5,(1-tile.y%2)*.5,.5);
+              u.detail.value=fade;invalidate();
+            }
+          }
+        }
         u.satellite.value=+!!tex;u.photo.value=tex?.texture??null;
         [u.originalNW,u.originalNE,u.originalSW,u.originalSE].forEach((uniform,i)=>{uniform.value=originalTextures[i];});
         u.originalReady.value.set(...originalTextures.map(texture=>+(photoActive&&!!texture)));
@@ -272,14 +336,14 @@ export function createTerrain({scene, renderer, model, frame, config, imagery, d
         u.overlay.value=ortho?.texture??localTexture??null;u.localImage.value=+(photoActive&&!!localTexture&&!ortho);
         u.tiledOrtho.value=+!!ortho;if(ortho)u.orthoUv.value.set(ortho.x,ortho.y,ortho.scale);
         material.transparent=state.opacity<1;material.depthWrite=state.opacity>=1;
-        item.mesh.visible=true;
+        item.mesh.visible=true;rendered++;
       }
       image.end();
       orthoCache?.end();
       const idle=[...tiles].filter(([,item])=>item.last!==frameNumber).sort((a,b)=>a[1].last-b[1].last);
       for(const [key,item] of idle.slice(0,Math.max(0,tiles.size-220))){remove(item);tiles.delete(key);}
-      return {shown,selected:selected.length,finest,originalTiles:originalTextures.filter(Boolean).length,unavailable:image.unavailable};
+      return {rendered,shown,selected:selected.length,finest,originalTiles:originalTextures.filter(Boolean).length,unavailable:image.unavailable};
     },
-    dispose(){released=true;image.dispose();orthoCache?.dispose();localTexture?.dispose();originalTextures.forEach(texture=>texture?.dispose());for(const item of tiles.values())remove(item);tiles.clear();scene.remove(group);}
+    dispose(){section?.dispose();released=true;image.dispose();orthoCache?.dispose();localTexture?.dispose();originalTextures.forEach(texture=>texture?.dispose());for(const item of tiles.values())remove(item);tiles.clear();scene.remove(group);}
   };
 }

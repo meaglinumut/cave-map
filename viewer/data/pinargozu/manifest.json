@@ -1,0 +1,53 @@
+{
+  "title":"Yeni Pınargözü 3D",
+  "subtitle":"Dedegöl Dağı · Isparta",
+  "survey":{
+    "url":"../../../pinargozu.json","entranceId":"G:0","entranceLabel":"Pınargözü","entranceElevation":1591,
+    "destinationLabel":"Ana Kol sonu","destinationId":"AK1:127","modelLabel":"Wallshot hacim modeli",
+    "mesh":{"vertices":["../../../pin-0-0.bin","../../../pin-0-1.bin"],"triangles":["../../../pin-1-0.bin","../../../pin-1-1.bin"],"vertexCount":878573,"triangleCount":1757234},
+    "sections":[
+      {"name":"Ana Kol sonu","end":"AK1:127"},
+      {"name":"Kristal 1. hat","end":"K1:125"},
+      {"name":"Kristal 2. hat · Umut’un Kolu","end":"K1:51A67WS"},
+      {"name":"Romen Kolu","end":"18M:180"},
+      {"name":"Türk Kolu","end":"62A:46"},
+      {"name":"Plaj kamp","end":"226"},
+      {"name":"Kara sifon","end":"282"},
+      {"name":"Çöl kamp","end":"AK:0"},
+      {"name":"18 m ayrımı","end":"18M:62"},
+      {"name":"Dev Akmataş Galeri","end":"K1:51A10"}
+    ],
+    "branches":[
+      {"name":"Giriş – Plaj","color":"#a34009","azimuth":280,"path":["G:0","222"]},
+      {"name":"Plaj – Çöl","color":"#0269ab","azimuth":312,"path":["222","18M:0"]},
+      {"name":"Yan kollar","color":"#7952ab","azimuth":49},
+      {"name":"18 m çıkışı – ayrım","color":"#317d82","azimuth":13,"path":["18M:0","18M:62"]},
+      {"name":"Romen Kolu","color":"#007249","azimuth":314,"path":["18M:62","18M:180"]},
+      {"name":"Türk Kolu","color":"#8e3541","azimuth":301,"path":["18M:62","62A:46"]},
+      {"name":"Ana Kol","color":"#925e0c","azimuth":282,"path":["AK:0","AK1:127"]},
+      {"name":"Kristal Kol","color":"#c62474","azimuth":321,"path":["KR:0","K1:125"]}
+    ],
+    "minor":[
+      {"path":["130","130A7"],"azimuth":270},
+      {"path":["5","5A2B8"],"azimuth":54},
+      {"path":["79","79A43"],"azimuth":302},
+      {"path":["82","82A7"],"azimuth":322},
+      {"path":["72A1","72A5"],"azimuth":10},
+      {"path":["68","68A5"],"azimuth":61}
+    ],
+    "minorColor":"#7952ab"
+  },
+  "frame":{"longitude":31.309103,"latitude":37.695301,"projection":"aeqd-wgs84","vertical":"Yerel DEM · 226 × 180 piksel. Düşey datum belgelenmemiştir. Giriş ölçümü 1.591 m, grid yüzeyi 1.567,73 m. Kotlar değiştirilmedi."},
+  "terrain":{"extent":[-3610,-4310,1890,1170],"localGrid":{"cols":226,"rows":180,"west":-3610,"north":1170,"width":5500,"height":5480},"reliefMin":1458,"reliefRange":1529,"profileBuffer":200,"section":{"resolution":2048,"material":"limestone"}},
+  "surfaceSelector":true,
+  "imagery":{"provider":"esri","providers":{"esri":{"url":"https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}?blankTile=false","minZoom":10,"maxZoom":18,"attribution":"Esri, Maxar, Earthstar Geographics ve GIS User Community","creditUrl":"https://www.esri.com/en-us/legal/terms/data-attributions"}},"local":null,"baseZoom":15},
+  "navigation":{"trailMinMs":1100,"trailMaxMs":4500,"trailMsPerMetre":0.9,"orthographic":true,"minScale":0.045,"maxScale":55,"orbitX":0.401,"orbitY":0.344,"pan":1,"wheel":0.0016,"doubleClick":1.7},
+  "views":{
+    "area":{"target":[-860,-1570,519],"width":7100,"height":6300,"azimuth":190.89,"elevation":46.41},
+    "cave":{"azimuth":0,"elevation":13,"target":[-200,-1480,675],"width":3600,"height":2520},
+    "branch":{"azimuth":194.32,"elevation":45.26},
+    "section":{"elevation":16},
+    "top":{"azimuth":180,"elevation":89.99},
+    "profile":{"azimuth":270,"label":"G → K","name":"Tüm mağara"}
+  }
+}

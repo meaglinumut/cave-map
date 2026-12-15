@@ -1,3 +1,5 @@
+import {ellipsoidFrame} from './geodesy.js';
+
 export async function read(url, type = 'json', options) {
   const response = await fetch(url, options);
   if (!response.ok) throw new Error(`${response.status} · ${new URL(url).pathname.split('/').at(-1)}`);
@@ -5,7 +7,8 @@ export async function read(url, type = 'json', options) {
 }
 
 const radians = Math.PI / 180;
-export function geographicFrame({ longitude, latitude, radius }) {
+export function geographicFrame({ longitude, latitude, radius, projection }) {
+  if(projection==='aeqd-wgs84')return ellipsoidFrame(longitude,latitude);
   const lon0 = longitude * radians, lat0 = latitude * radians;
   const cos0 = Math.cos(lat0), sin0 = Math.sin(lat0);
   return {
@@ -32,9 +35,48 @@ export function unmercator(x, y) {
   return [(x - .5) * 360, Math.atan(Math.sinh((.5 - y) * 2 * Math.PI)) / radians];
 }
 
-export function adaptSurvey(data) {
+export function adaptSurvey(data, config) {
   const stations = data.stations.map(([id, surface, gap, lat, lon], i) => ({id, surface, gap, lat, lon, point: data[2][i]}));
-  return {stations, grid: data.z, lines: data[1], main: data[6]};
+  if(!config?.branches)return {stations, grid: data.z, lines: data[1], main: data[6]};
+  const parts=[...config.branches,...config.minor].map((item,index)=>{
+    const minor=index>=config.branches.length;
+    const edges=minor?data.minor[index-config.branches.length]:data.branches[index];
+    const indices=new Set(edges.flat());
+    const lines=edges.flatMap(([a,b])=>[stations[a].point,stations[b].point,null]);
+    return {...item,minor,name:item.name??'Yan kol · '+item.path[0],color:item.color??config.minorColor,indices,edges,lines};
+  });
+  const lines=parts.filter(p=>!p.minor).flatMap(p=>p.lines);
+  return {stations,grid:data.z,lines,parts,edges:data.branches.flat(),walls:data.walls,marks:data.marks};
+}
+
+// The two files per stream are consecutive gzip fragments, with byte
+// planes of delta-coded XYZ float bits (or triangle indices).
+export async function decodeStream(paths, count, url, load=read){
+  const chunks=await Promise.all(paths.map(p=>load(url(p),'arrayBuffer')));
+  const stream=new Blob(chunks).stream().pipeThrough(new DecompressionStream('gzip'));
+  const bytes=new Uint8Array(await new Response(stream).arrayBuffer()), n=count*3;
+  if(bytes.length!==4*n)throw Error('Model veri boyutu hatalı');
+  const result=new Uint32Array(n);
+  for(let axis=0;axis<3;axis++){
+    let value=0;
+    for(let j=0;j<count;j++){
+      const i=axis*count+j;
+      value=(value+(bytes[i]|bytes[i+n]<<8|bytes[i+n*2]<<16|bytes[i+n*3]<<24))>>>0;
+      result[3*j+axis]=value;
+    }
+  }
+  return result;
+}
+
+export async function loadVolume(config,url){
+  const m=config.mesh;
+  if(typeof m==='string'){
+    const bytes=await read(url(m),'arrayBuffer'),n=config.meshVertices*3;
+    if(bytes.byteLength<=n*4||(bytes.byteLength-n*4)%12)throw Error('Hacim modeli biçimi geçersiz');
+    return [new Float32Array(bytes,0,n),new Uint32Array(bytes,n*4)];
+  }
+  const [vertices,indices]=await Promise.all([decodeStream(m.vertices,m.vertexCount,url),decodeStream(m.triangles,m.triangleCount,url)]);
+  return [new Float32Array(vertices.buffer),indices];
 }
 
 export function format(value, digits = 0) {

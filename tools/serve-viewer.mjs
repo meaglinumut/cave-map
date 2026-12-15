@@ -15,7 +15,7 @@ createServer(async(request,response)=>{
   try{
     const path=decodeURIComponent(new URL(request.url,'http://localhost').pathname);
     if(!['GET','HEAD'].includes(request.method)||path.includes('\\')||path.split('/').some(part=>part.startsWith('.'))||
-      !(/^\/viewer\/(?:kopek|core|ui|data)\//.test(path)||rootAssets.test(path))){response.writeHead(404).end();return;}
+      !(/^\/viewer\/(?:kopek|pinargozu|core|ui|data)\//.test(path)||rootAssets.test(path))){response.writeHead(404).end();return;}
     const file=fileURLToPath(new URL(`.${path.endsWith('/')?`${path}index.html`:path}`,root));
     const info=await stat(file);
     if(!info.isFile()){response.writeHead(404).end();return;}

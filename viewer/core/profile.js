@@ -1,6 +1,19 @@
 import {Vector3} from 'three';
 import {format} from './data.js';
 
+// One local east/north rectangle per selection. Its geographic footprint
+// remains fixed while the orthographic camera rotates.
+export function profileBounds(points,margin,extent){
+  let west=Infinity,south=Infinity,east=-Infinity,north=-Infinity;
+  for(const point of points){
+    if(!point)continue;
+    west=Math.min(west,point[0]);east=Math.max(east,point[0]);
+    south=Math.min(south,point[1]);north=Math.max(north,point[1]);
+  }
+  return [Math.max(extent[0],west-margin),Math.max(extent[1],south-margin),
+    Math.min(extent[2],east+margin),Math.min(extent[3],north+margin)];
+}
+
 const steps=[1,2,5,10,20,25,50,100,200,500,1000];
 export function profileOverlay(viewport,datum,survey,elevation,world) {
   const canvas=document.createElement('canvas');canvas.className='profile-axis';canvas.hidden=true;viewport.append(canvas);
@@ -13,11 +26,14 @@ export function profileOverlay(viewport,datum,survey,elevation,world) {
       return z===null?null:world([x,y,z]);
     });
   }
-  const surface=[];
-  for(let i=1;i<survey.lines.length;i++)if(survey.lines[i-1]&&survey.lines[i])surface.push(sampleLine(survey.lines[i-1],survey.lines[i]));
-  return (active,camera,width,height,azimuth,focus) => {
+  let surface=[],source;
+  return (active,camera,width,height,azimuth,focus,lines=survey.lines) => {
     canvas.hidden=!active;
     if(!active)return;
+    if(source!==lines){
+      source=lines;surface=[];
+      for(let i=1;i<lines.length;i++)if(lines[i-1]&&lines[i])surface.push(sampleLine(lines[i-1],lines[i]));
+    }
     const dpr=Math.min(devicePixelRatio,2);
     if(canvas.width!==Math.round(width*dpr)||canvas.height!==Math.round(height*dpr)){canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);}
     ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,width,height);
