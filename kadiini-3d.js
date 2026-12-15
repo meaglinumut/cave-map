@@ -456,7 +456,7 @@ async function loadVolume(){
  draw();
 }
 
-fetch(dog?'kopek.json':'kadiini-3d-v2.json').then(res=>res.json()).then(data=>{
+fetch(dog?'kopek.json':'kadiini-3d-v2.json?v=4').then(res=>res.json()).then(data=>{
  D=data;
  if(dog){
   D[0]=D.z.map((h,i)=>[west+(i%cols+.5)*spanX/cols,north-(Math.floor(i/cols)+.5)*spanY/rows,h]);

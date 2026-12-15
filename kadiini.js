@@ -15,7 +15,7 @@ info.querySelector('button').onclick = closeInfo;
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeInfo(); });
 const surfaceControl = document.querySelector('[data-layer="yuzey"]');
 const opacitySlider = byId('opacity');
-const center = [436.61099,379.36125], pointers = new Map();
+const center = [381.86885,412.72975], pointers = new Map();
 let atlas, pinch;
 function unit() { return Math.min(map.clientWidth/810, map.clientHeight/800); }
 function scaleBar() {
@@ -137,8 +137,8 @@ slider.min=10;
 slider.oninput=()=>resize(slider.value/100);
 byId('plus').onclick=()=>resize(zoom*1.5);
 byId('minus').onclick=()=>resize(zoom/1.5);
-byId('fit').onclick=()=>preset(1,[436.61099,379.36125]);
-byId('entry').onclick=()=>preset(3.4,[697.61099,660.36125]);
+byId('fit').onclick=()=>preset(1,[381.86885,412.72975]);
+byId('entry').onclick=()=>preset(3.4,[642.86885,693.72975]);
 byId('extent').onclick=()=>preset(.98*Math.min(map.clientWidth/3156,map.clientHeight/1944)/unit(),[126,252]);
 window.addEventListener('resize',draw);
 function relative(e) {
@@ -200,7 +200,7 @@ function showRecord(target) {
 function locateDark() {
   if(!atlas) return;
   enableLayer('darkRecord');
-  preset(7.5,compact.matches?[104.61099,127.36125]:[110.61099,99.36125]);
+  preset(7.5,compact.matches?[49.86885,160.72975]:[55.86885,132.72975]);
   showRecord(byId('darkRecord').firstElementChild);
 }
 byId('locateDark').onclick=locateDark;
@@ -261,7 +261,7 @@ byId('clearMine').onclick=()=>{
 };
 byId('mouthView').onclick=()=>{
   enableLayer('mouth');
-  preset(13,[780.39099,732.27125]);
+  preset(13,[725.64885,765.63975]);
 };
 document.querySelectorAll('[data-focus]').forEach(btn=>{
   btn.onclick=()=>{
@@ -285,7 +285,7 @@ inputs.forEach(input => input.onchange=()=>{
   } else draw();
 });
 async function loadPlan() {
-  const response=await fetch('kadiini.svg?v=9');
+  const response=await fetch('kadiini.svg?v=10');
   if(!response.ok) throw Error('SVG '+response.status);
   const svg=new DOMParser().parseFromString(await response.text(),'image/svg+xml').documentElement;
   if(svg.localName!=='svg') throw Error('SVG');
