@@ -1,9 +1,9 @@
 import * as T from 'three';
-import {read, geographicFrame, adaptSurvey, loadVolume, format} from './data.js';
-import {branchRoutes,branchControls,fitView} from './branches.js';
-import {sectionAzimuth} from './section.js';
-import {buildScene} from './scene.js';
-import {elevationModel, createTerrain} from './terrain.js';
+import {read, geographicFrame, adaptSurvey, loadVolume, format} from './data.js?v=3fd54c7';
+import {branchRoutes,branchControls,fitView} from './branches.js?v=3fd54c7';
+import {sectionAzimuth} from './section.js?v=3fd54c7';
+import {buildScene} from './scene.js?v=3fd54c7';
+import {elevationModel, createTerrain} from './terrain.js?v=3fd54c7';
 import {layerControls} from './layers.js';
 import {createTrail} from './trail.js';
 import {profileOverlay} from './profile.js';
