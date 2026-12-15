@@ -1,28 +1,24 @@
 'use strict';
 const byId = id => document.getElementById(id);
 const map = byId('map-container'), wrapper = byId('map-wrapper');
-const panel = byId('panel'), slider = byId('zoom-slider'), info = byId('info');
+const info = byId('info');
 const compact = matchMedia('(max-width:760px)');
 let zoom = 1, drag = null;
-function toggle(open) {
-  panel.hidden = !open;
-  byId('toggle').setAttribute('aria-expanded', String(open));
-}
-toggle(!compact.matches);
-byId('toggle').onclick = () => toggle(panel.hidden);
 function closeInfo() { info.hidden = true; }
 info.querySelector('button').onclick = closeInfo;
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeInfo(); });
-const surfaceControl = document.querySelector('[data-layer="yuzey"]');
-const opacitySlider = byId('opacity');
 const center = [381.86885,412.72975], pointers = new Map();
 let atlas, pinch;
 function unit() { return Math.min(map.clientWidth/810, map.clientHeight/800); }
 function scaleBar() {
-  const pixels = unit()*zoom;
-  const meters = [1,2,5,10,20,25,50,100,200,500,1000].filter(m => m*pixels <= 125).pop() || 1;
-  byId('scale').style.width = meters*pixels+'px';
-  byId('scale').textContent = meters+' m';
+  const pixels=unit()*zoom,limit=compact.matches?80:128;
+  const meters=[.1,.2,.5,1,2,5,10,20,25,50,100,200,500,1000,2000,5000].filter(m=>m*pixels<=limit).pop()||.1;
+  const width=meters*pixels;
+  byId('scale-track').style.width=width+'px';
+  byId('scale-ticks').style.width=width+'px';
+  const fmt=n=>n.toLocaleString('tr-TR',{maximumFractionDigits:2});
+  byId('scale-mid').textContent=width>=64?fmt(meters/2):'';
+  byId('scale-end').textContent=fmt(meters)+' m';
 }
 // Label anchors and preferred callout offsets in plan metres.
 const areaNames = {
@@ -40,7 +36,7 @@ const areaNames = {
   soil:['Toprak deposu','0,08 ha',-289,139,-135,120],
   research:['Maden noktası','',-375,-65,-170,-30],
   galeri:['Kadıini Mağarası','',322,431,330,-140],
-  mouth:['Giriş','',751,756,105,118]
+  mouth:['Kadıini Mağarası ağzı','',727.998857,769.225753,130,-70]
 };
 const labelSVG=byId('mapLabels');
 const metrics=document.createElement('canvas').getContext('2d');
@@ -61,14 +57,14 @@ function visibleAnchor(key, W, H, px) {
   return null;
 }
 function renderNames() {
-  const active=Object.keys(areaNames).filter(k=>byId(k).style.display!=='none' && !['galeri','mouth'].includes(k));
+  const active=Object.keys(areaNames).filter(k=>k==='mouth'||(k!=='galeri'&&byId(k).style.display!=='none'));
   const px=unit()*zoom;
   byId('hatch').setAttribute('patternTransform','scale('+(1/px)+') rotate(45)');
-  if(!byId('names').checked || !active.length) {labelSVG.replaceChildren();return;}
+  if(!active.length) {labelSVG.replaceChildren();return;}
   const W=map.clientWidth,H=map.clientHeight,small=W<650;
   const size=small?11:14,lineHeight=small?13:16,margin=7;
   metrics.font=size+'px Arial';
-  const block=[],lines=[],boxes=[];
+  const block=['fixed-legend','north','navtools','map-title','scale'].map(id=>byId(id).getBoundingClientRect()).map(r=>({l:r.left-5,t:r.top-5,r:r.right+5,b:r.bottom+5})),lines=[],boxes=[];
   const clamp=(x,a,b)=>Math.min(Math.max(a,x),b);
   const top=compact.matches?55:margin, bottom=H-42;
   for(const key of active) {
@@ -97,30 +93,26 @@ function renderNames() {
     }
     const {l,t,cx,cy}=best;block.push(best);
     const path='M'+x+' '+y+' L'+cx+' '+cy;
+    if(key==='mouth')lines.push('<circle cx="'+x+'" cy="'+y+'" r="4" fill="#203238" stroke="white" stroke-width="1.5"/>');
     lines.push('<path d="'+path+'" stroke="#14222e" stroke-opacity=".9" stroke-width="3"/><path d="'+path+'" stroke="white" stroke-width="1.5"/>');
     boxes.push('<g data-name="'+key+'" transform="translate('+l+' '+t+')"><rect width="'+w+'" height="'+h+'" rx="2"/><text text-anchor="middle" x="'+w/2+'" y="'+(size+3)+'">'+name+'</text>'+(value?'<text class="area-value" text-anchor="middle" x="'+w/2+'" y="'+(size+3+lineHeight)+'">'+value+'</text>':'')+'</g>');
   }
   labelSVG.innerHTML=lines.join('')+boxes.join('');
 }
-byId('names').checked=true;
-byId('names').onchange=draw;
 
 function draw() {
   if(!atlas) return;
-  atlas.classList.toggle("overview",surfaceControl.checked && zoom*unit()<1.6);
+  atlas.classList.toggle("overview",zoom*unit()<1.6);
   atlas.classList.toggle('closeup',unit()*zoom>6);
   atlas.querySelectorAll('.pin').forEach(el=>el.setAttribute('transform','scale('+(1/(unit()*zoom))+')'));
   atlas.classList.toggle('showSpecies',zoom*unit()>3);
-  byId('darkIcon').setAttribute('transform','scale('+(1/(zoom*unit()))+')');
   const w=map.clientWidth/(unit()*zoom), h=map.clientHeight/(unit()*zoom);
   atlas.setAttribute('viewBox',[center[0]-w/2,center[1]-h/2,w,h].join(' '));
-  slider.value=Math.round(zoom*100);
-  byId('zoom-value').textContent=slider.value+'%';
   scaleBar();
   renderNames();
 }
 function resize(z,x=0,y=0,focus=null) {
-  const next=Math.min(32,Math.max(Number(slider.min)/100,z));
+  const next=Math.min(32,Math.max(.1,z));
   const delta=(1/zoom-1/next)/unit();
   center[0]=focus ? focus[0] : center[0]+x*delta;
   center[1]=focus ? focus[1] : center[1]+y*delta;
@@ -130,16 +122,11 @@ function resize(z,x=0,y=0,focus=null) {
 function preset(z,point) {
   resize(z,0,0,point);
   closeInfo();
-  if(compact.matches) toggle(false);
 }
-slider.step=1;
-slider.min=10;
-slider.oninput=()=>resize(slider.value/100);
 byId('plus').onclick=()=>resize(zoom*1.5);
 byId('minus').onclick=()=>resize(zoom/1.5);
 byId('fit').onclick=()=>preset(1,[381.86885,412.72975]);
-byId('entry').onclick=()=>preset(3.4,[642.86885,693.72975]);
-byId('extent').onclick=()=>preset(.98*Math.min(map.clientWidth/3156,map.clientHeight/1944)/unit(),[126,252]);
+byId('extent').onclick=()=>{if(atlas)showAreas();};
 window.addEventListener('resize',draw);
 function relative(e) {
   const r=map.getBoundingClientRect();
@@ -184,7 +171,6 @@ map.onpointercancel=map.onpointerup=e=>{
   if(pointers.size>=2) pinch=pair();
   if(pointers.size) return;
   if(e.type==='pointerup' && !drag.moved) {
-    if(compact.matches) toggle(false);
     if(drag.target) {
       showRecord(drag.target);
     } else closeInfo();
@@ -192,73 +178,29 @@ map.onpointercancel=map.onpointerup=e=>{
   drag=null;
 };
 function showRecord(target) {
-  byId('record').textContent=target.querySelector('title').textContent;
-  byId('sourceDark').hidden=!target.closest('#darkRecord');
+  const title=target.querySelector('title');if(!title)return;
+  byId('record').textContent=title.textContent;
   info.hidden=false;
   info.scrollTop=0;
 }
-function locateDark() {
-  if(!atlas) return;
-  enableLayer('darkRecord');
-  preset(7.5,compact.matches?[49.86885,160.72975]:[55.86885,132.72975]);
-  showRecord(byId('darkRecord').firstElementChild);
-}
-byId('locateDark').onclick=locateDark;
 function surface() {
-  const on=surfaceControl.checked;
-  byId('opacity-row').hidden=!on;
-  const image=byId('yuzey');
-  if(!image) return;
-  draw();
+  const image=byId('yuzey');if(!image)return;
   image.style.opacity=1;
-  if(on && !image.hasAttribute('href')) {
-    const status=byId('status');
-    status.textContent='Görüntü yükleniyor…';
-    image.onload=()=>{status.textContent='';};
-    image.onerror=()=>{status.textContent='Uydu görüntüsü yüklenemedi.';};
-    image.setAttribute('href','kadiini-yuzey.webp');
-  }
-}
-opacitySlider.oninput=surface;
-function apply(input) {
-  if(input===surfaceControl) surface();
-  for (const id of input.dataset.layer.split(' ')) {
-    const layer=byId(id);
-    if(layer) layer.style.display=input.checked?'':'none';
-  }
-}
-function enableLayer(id) {
-  // Katman görünürlüğü bu sayfada sabittir; odaklama değiştirmez.
-  const input=document.querySelector('[data-layer~="'+id+'"]');
-  if(input && input.checked) apply(input);
+  const status=byId('status');status.textContent='Uydu görüntüsü yükleniyor…';
+  image.onload=()=>{status.textContent='';};
+  image.onerror=()=>{status.textContent='Uydu görüntüsü yüklenemedi.';};
+  image.setAttribute('href','kadiini-yuzey.webp');
 }
 function fitBounds(x,y,width,height) {
-  const factor=.84*Math.min(map.clientWidth/width,map.clientHeight/height)/unit();
+  const factor=.88*Math.min(map.clientWidth/width,map.clientHeight/height)/unit();
   preset(factor,[x+width/2,y+height/2]);
 }
-function showAreas() {
-  fitBounds(-765,-470,1660,1400);
+function showAreas(){fitBounds(-765,-470,1660,1400);}
+const offLayers=['istasyon','giris','mouth','refLabels','corners','damage','huib','har','total','pit','plant','soil','stock','camp','research','zon_model','darkRecord'];
+function applyFixedLayers(){
+  for(const id of offLayers){const layer=byId(id);if(layer)layer.style.display='none';}
+  surface();
 }
-byId('both').onclick=()=>{
-  if(!atlas)return;
-  byId('mining').open=true;
-  showAreas();
-};
-byId('clearMine').onclick=null;
-byId('mouthView').onclick=()=>{
-  enableLayer('mouth');
-  preset(13,[725.64885,765.63975]);
-};
-document.querySelectorAll('[data-focus]').forEach(btn=>{
-  btn.onclick=()=>{
-    if(!atlas) return;
-    const id=btn.dataset.focus;
-    if(btn.disabled || !document.querySelector('[data-layer~="'+id+'"]')?.checked)return;
-    const box=byId(id).getBBox();
-    const width=Math.max(65,box.width),height=Math.max(65,box.height);
-    fitBounds(box.x+(box.width-width)/2,box.y+(box.height-height)/2,width,height);
-  };
-});
 
 // BAT 2017, güncel CSV. Yalnızca numara ve takson bilgisi kullanılır.
 const batRecords=[["Hoplopholcus asiaeminoris","2,3,14,65",5,"BAT: Türkiye endemiği"],["Hoplopholcus sp.","5,7,28,29,65",6,"Ön teşhis; tür düzeyi belirsiz"],["Tegenaria percuriosa","36",6,"Bir örnek"],["Tegenaria sp.","25,36",7,"Ön teşhis"],["Dysderocrates sp.","4,31,60",7,"BAT: bilim için yeni olabileceği bildirilen takson; ön teşhis"],["Harpactea sp.","67",7,"Ön teşhis"],["Pritha sp.","3",7,"Cins düzeyi"],["Lepthyphantes leprosus","35",8,""],["Centromerus sp.","35",8,"Cins düzeyi"],["Troglohyphantes sp.","31",8,"Ön teşhis"],["Eurygyrus bilselii","12,13,17,19,46,47",9,"BAT: mağara içi hassasiyet değerlendirmesi"],["Troglophilus gajaci","40,45,48",11,"BAT: düşük yoğunluk; örnekleme sakıncalı görülmüş"],["Ovaliptila alanya","6,9,15,16,20,21,23,24,27,37,42,44,51,52,55,58,62,68,69",12,"Geniş dağılım; rastgele örnekleme önerilmiyor"]];
@@ -308,25 +250,6 @@ function rebuildBAT(){
     }
   }
 }
-function filterBAT(){
-  if(!atlas)return;
-  const taxon='';
-  let n=0,total=0;
-  for(const el of byId('BAT_istasyon').children){
-    const taxa=el.dataset.taxa.split('|'),match=!taxon||taxa.includes(taxon);
-    el.style.display=match?'':'none';
-    if(match){n++;total+=taxon?1:taxa.length;}
-  }
-  for(const el of byId('Ovaliptila_BAT').children)el.style.display=(!taxon||taxon==='Ovaliptila alanya')?'':'none';
-  byId('batCount').textContent=n+' istasyon · '+total+' takson-istasyon kaydı';
-}
-byId('batTaxon').onchange=null;
-const inputs=document.querySelectorAll('[data-layer]');
-const fixedLayers=new Set(["yuzey","galeri","cizim_detayi","simgeler","olcum","scale north","sit","existing","extra","sektor_sema sektor_temsil","DIP_ref","Demir_Sekil18","sondaj","BAT_istasyon","Ovaliptila_BAT","darkRecord"]);
-for(const input of inputs){input.checked=fixedLayers.has(input.dataset.layer);input.disabled=true;input.onchange=null;}
-byId('names').checked=true;byId('names').disabled=true;
-opacitySlider.value='100';opacitySlider.disabled=true;opacitySlider.oninput=null;
-byId('batTaxon').value='';byId('batTaxon').disabled=true;
 async function loadPlan() {
   const response=await fetch('kadiini.svg?v=11');
   if(!response.ok) throw Error('SVG '+response.status);
@@ -336,12 +259,13 @@ async function loadPlan() {
   atlas=wrapper.querySelector('svg');
   rebuildBAT();
   rebuildDIP();
+  byId('darkRecord')?.remove();
   for(const mark of atlas.querySelectorAll('.surface-feature > :not(.under)')) mark.classList.add('target');
   const sectors=byId('sektor_temsil').children;
   [...byId('sektor_sema').children].forEach((el,i)=>{
     el.querySelector('title').textContent=sectors[i].querySelector('title').textContent;
   });
-  for(const id of ['zon_model','istasyon','sektor_sema','sektor_temsil','BAT_istasyon','Ovaliptila_BAT','sondaj','giris','mouth','DIP_ref','darkRecord']) {
+  for(const id of ['zon_model','istasyon','sektor_sema','sektor_temsil','BAT_istasyon','Ovaliptila_BAT','sondaj','giris','mouth','DIP_ref']) {
     const group=byId(id);
     group.parentNode.append(group);
     for(const el of group.children) {
@@ -355,13 +279,9 @@ async function loadPlan() {
       }
     }
   }
-  inputs.forEach(apply);
-  filterBAT();
-  if(location.hash==='#agiz') byId('mouthView').click();
-  else if(location.hash==='#karanlik-zon') locateDark();
-  else if(location.hash==='#maden') byId('both').click();
-  else if(document.querySelector('#mining input:checked')) showAreas();
-  else if(document.querySelector('#protection input:checked')) fitBounds(584,610,295,341);
+  applyFixedLayers();
+  if(location.hash==='#agiz') preset(13,[727.998857,769.225753]);
+  else showAreas();
   draw();
 }
 loadPlan().catch(err=>{console.error(err.stack);wrapper.textContent='Plan açılamadı. Sayfayı yenileyin.';});
