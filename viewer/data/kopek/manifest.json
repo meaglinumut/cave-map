@@ -1,0 +1,13 @@
+{
+  "title": "Yeni Köpek 3D",
+  "subtitle": "Köpek Düdeni · Bolkar Dağları",
+  "survey": {"url": "../../../kopek.json", "mesh": "../../../kopek-v3.bin", "meshVertices": 123224, "entranceId": "0", "bottomId": "46", "entranceElevation": 2749.29},
+  "frame": {"longitude": 34.5687111, "latitude": 37.3996639, "radius": 6378137, "horizontal": "Yerel metre koordinatları; WGS84 istasyon kayıtlarıyla karşılaştırılır", "vertical": "BÜMAK yerel DEM ve survey için düşey datum belgelenmemiştir"},
+  "terrain": {"extent": [-5000, -5000, 5000, 5000], "localGrid": {"cols": 185, "rows": 105, "west": -1583.04, "north": 684.87, "width": 1844.75, "height": 1048.35}, "outer": "terrain/outer.json", "feather": 110, "reliefMin": 2450, "reliefRange": 850},
+  "imagery": {"provider": "esri", "fallbackProvider": "esri", "providers": {"esri": {"url": "https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}?blankTile=false", "minZoom": 8, "maxZoom": 18, "attribution": "Esri, Maxar, Earthstar Geographics ve GIS User Community", "creditUrl": "https://www.esri.com/en-us/legal/terms/data-attributions"}, "maptiler": {"url":"https://api.maptiler.com/tiles/satellite-v2/{z}/{x}/{y}.jpg?key={key}","requiresKey":true,"minZoom":8,"maxZoom":19,"attribution":"© MapTiler · © Maxar Technologies","creditUrl":"https://www.maptiler.com/copyright/"}}, "local": null,
+    "original": {"boundsLocal": [-1583.04,-363.48,261.71,684.87], "attribution": "Köpek Düdeni yerel uydu mozaiği", "quadrants": ["../../../kopek-uydu-0.webp","../../../kopek-uydu-1.webp","../../../kopek-uydu-2.webp","../../../kopek-uydu-3.webp"]}},
+  "views": {"area": {"target": [-650, 180, 28], "distance": 2850, "azimuth": 324, "elevation": 54}, "cave": {"target": [38, -18, -66], "distance": 310, "azimuth": 330, "elevation": 24}, "top": {"target": [38, -18, -50], "distance": 340, "azimuth": 0, "elevation": 89.8}, "profile": {"target": [38, -18, -58], "width": 230, "height": 205, "azimuth": 204, "label": "BKB → DGD"}},
+  "route": "route.geojson",
+  "context": "osm.geojson",
+  "caves": "bolkar-caves.geojson"
+}

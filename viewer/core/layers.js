@@ -1,0 +1,48 @@
+export function layerControls(get, update, config) {
+  const state = {terrain:true, satellite:true, relief:false, xray:true, opacity:1};
+  function changed() { update(state); }
+  for (const name of ['terrain','xray']) {
+    get(name).addEventListener('change', event => { state[name] = event.target.checked; changed(); });
+  }
+  const toggleRows=[
+    ['model','V3 hacim modeli','#af652e',true,config.survey.mesh],
+    ['centerline','Mağara: ölçüm hatları','#143f5b',true,true],
+    ['mainline','Ana ölçüm hattı','#e17828',false,true,'dash'],
+    ['stations','İstasyonlar','#143f5b',false,true,'dot'],
+    ['entrance','Giriş noktası','#bf371e',true,config.survey.entranceId!==undefined,'dot'],
+    ['bottom','En düşük istasyon','#137768',false,config.survey.bottomId!==undefined,'dot'],
+    ['bottomGap','En düşük istasyon DEM farkı','#137768',false,config.survey.bottomId!==undefined,'dash'],
+    ['contours','Eşyükselti eğrileri · 50 m','#756853',false,true,'dash'],
+    ['route','Kamp yolu ve kamp','#b67622',true,config.route],
+    ['lakes','Göl sınırları','#478da1',true,config.context],
+    ['context','Diğer çevre bilgileri','#697d65',true,config.context],
+    ['caves','Bolkar 2026 mağara noktaları','#59466e',true,config.caves,'dot']
+  ];
+  for(const [key,label,color,on,allowed,style] of toggleRows){
+    state[key]=Boolean(on&&allowed);
+    if(!allowed)continue;
+    if(key==='contours')get('layer-options').append(document.createElement('hr'));
+    const button=document.createElement('button');button.type='button';button.id=`layer-${key}`;
+    const swatch=document.createElement('i');swatch.style.setProperty('--swatch',color);swatch.className=style??'';swatch.setAttribute('aria-hidden','true');
+    button.append(swatch,document.createTextNode(label));button.setAttribute('aria-pressed',String(state[key]));
+    button.onclick=()=>{state[key]=!state[key];button.setAttribute('aria-pressed',String(state[key]));changed();};
+    get('layer-options').append(button);
+  }
+  for (const name of ['satellite','relief']) {
+    const button = get(name);
+    button.addEventListener('click', () => {
+      state[name] = !state[name];
+      button.setAttribute('aria-pressed', String(state[name]));
+      changed();
+    });
+  }
+  get('opacity').addEventListener('input', ({target}) => {
+    state.opacity = Number(target.value) / 100;
+    get('opacity-value').textContent = `${target.value}%`;
+    changed();
+  });
+  const panel = get('layers'), toggle = get('layers-button');
+  function panelOpen(open) { panel.hidden = !open; document.body.classList.toggle('layers-open',open); toggle.setAttribute('aria-expanded', String(open)); }
+  toggle.addEventListener('click', () => panelOpen(panel.hidden));
+  return {state, panelOpen};
+}
