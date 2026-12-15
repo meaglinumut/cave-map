@@ -144,8 +144,18 @@ export function createTerrain({scene, renderer, model, frame, config, imagery, d
     const t=(axis-first)*divisions;
     return [T.MathUtils.lerp(a[0],b[0],t),T.MathUtils.lerp(a[1],b[1],t),T.MathUtils.lerp(z1,z2,t)];
   }
+  // Retain a denser fixed lattice across the local DEM. Subtiles inherit
+  // the root density. Stitch only at the outer boundary of that lattice.
+  const denseRoots=new Set();
+  function denseEdges(tile){
+    if(!denseRoots.size)return null;
+    const k=2**(tile.z-baseZoom);
+    const dense=(dx,dy)=>denseRoots.has(Math.floor((tile.x+dx)/k)+'/'+Math.floor((tile.y+dy)/k));
+    return dense(0,0)?[!dense(-1,0),!dense(1,0),!dense(0,-1),!dense(0,1)]:null;
+  }
   function mesh(tile,edges) {
-    const size = 2 ** tile.z, n = subdivisions(tile.z), positions=[], normals=[], uvs=[], overlayUvs=[], indices=[], valid=[];
+    const rimEdges=denseEdges(tile);
+    const size = 2 ** tile.z, n = rimEdges?config.detailSubdivisions/2**(tile.z-baseZoom):subdivisions(tile.z), positions=[], normals=[], uvs=[], overlayUvs=[], indices=[], valid=[];
     const range = overlay?.bounds3857;
     const globe = Math.PI*6378137;
     for (let j=0;j<=n;j++) for (let i=0;i<=n;i++) {
@@ -153,7 +163,11 @@ export function createTerrain({scene, renderer, model, frame, config, imagery, d
       const vertical=(i===0&&edges[0]<tile.z)?edges[0]:(i===n&&edges[1]<tile.z)?edges[1]:null;
       const horizontal=(j===0&&edges[2]<tile.z)?edges[2]:(j===n&&edges[3]<tile.z)?edges[3]:null;
       const edge=vertical===null?horizontal:horizontal===null?vertical:Math.min(vertical,horizontal);
-      const coords=baseZoom||edge===null?null:stitch(mx,my,edge,edge===vertical);
+      let coords=baseZoom||edge===null?null:stitch(mx,my,edge,edge===vertical);
+      if(rimEdges){
+        if(i===0&&rimEdges[0]||i===n&&rimEdges[1])coords=stitch(mx,my,baseZoom,true);
+        else if(j===0&&rimEdges[2]||j===n&&rimEdges[3])coords=stitch(mx,my,baseZoom,false);
+      }
       const [easting,northing]=coords??localAt(mx,my);
       const height=coords?.[2]??model.sample(easting,northing);
       const inside = height !== null && easting>=west && easting<=east && northing>=south && northing<=north;
@@ -220,6 +234,13 @@ export function createTerrain({scene, renderer, model, frame, config, imagery, d
   const rootSize=2**rootZoom;
   for(let y=Math.floor(bounds[1]*rootSize);y<=Math.floor(bounds[3]*rootSize);y++)
     for(let x=Math.floor(bounds[0]*rootSize);x<=Math.floor(bounds[2]*rootSize);x++) roots.push({x,y,z:rootZoom});
+  if(baseZoom&&config.detailSubdivisions){
+    const g=model.local;
+    for(const {x,y} of roots){
+      const [w,n]=localAt(x/rootSize,y/rootSize),[e,s]=localAt((x+1)/rootSize,(y+1)/rootSize);
+      if(e>=g.west&&w<=g.west+g.width&&s<=g.north&&n>=g.north-g.height)denseRoots.add(x+'/'+y);
+    }
+  }
   let frameNumber=0;
   function visible(tile,camera,widthPx,height,clipBand) {
     const n=2**tile.z;
@@ -287,7 +308,7 @@ export function createTerrain({scene, renderer, model, frame, config, imagery, d
           const key=tileKey(tile),threshold=baseZoom?(split.has(key)?265:340):256;
           let refine=pixels>threshold&&tile.z<highest&&selected.length<(compact?90:140);
           if(baseZoom){
-            if(state.satellite&&!state.relief){
+            if(state.satellite&&!state.relief&&(!insideOriginal(tile)||orthoCache)){
               const current=image.request(tile);
               if(current&&!current.texture&&!current.retry)refine=false;
             }else refine=false;

@@ -24,7 +24,8 @@ export function buildScene(viewport, config, survey, invalidate) {
   for(let i=1;i<survey.lines.length;i++) if(survey.lines[i-1]&&survey.lines[i])segments.push(world(survey.lines[i-1],datum),world(survey.lines[i],datum));
   lineGeometry.setFromPoints(segments);
   const centerline=new T.LineSegments(lineGeometry,lineMaterial);cave.add(centerline);
-  const mainline=new T.Line(new T.BufferGeometry().setFromPoints(survey.main.filter(Boolean).map(p=>world(p,datum))),
+  const mainPath=survey.main.filter(Boolean).map(p=>world(p,datum));
+  const mainline=new T.Line(new T.BufferGeometry().setFromPoints(mainPath),
     new T.LineDashedMaterial({color:0xc37427,dashSize:3,gapSize:1.7}));mainline.computeLineDistances();cave.add(mainline);
   const dots=new T.Points(new T.BufferGeometry().setFromPoints(points),new T.PointsMaterial({color:0x143f5b,size:5,sizeAttenuation:false}));cave.add(dots);
   const extra=[];
@@ -38,7 +39,7 @@ export function buildScene(viewport, config, survey, invalidate) {
       ['ends',new T.Points(new T.BufferGeometry().setFromPoints(ends),new T.PointsMaterial({size:3,sizeAttenuation:false,color:0x72422b}))]);
     for(const [,object] of extra)cave.add(object);
   }
-  const ink=survey.parts?branchInk(viewport,survey.parts):null;
+  const ink=survey.parts?branchInk(viewport,survey.parts,mainPath):null;
   const branchLines=survey.parts?.concat(survey.sections).map(item=>{
     const vertices=item.edges.flatMap(([a,b])=>[points[a],points[b]]);
     const geometry=new T.BufferGeometry().setFromPoints(vertices);
@@ -119,7 +120,7 @@ export function buildScene(viewport, config, survey, invalidate) {
     if(tracking&&!reduced.matches){
       tracking.offset=view.target.clone().sub(world(tracking.at(0),datum));
     }
-    move({...view,target:world(p,datum),distance,span:nav.orthographic&&mode!=='profile'?Math.min(view.span,320):view.span},animate,tracking);
+    move({...view,target:world(p,datum),distance,span:nav.orthographic&&mode!=='profile'?Math.min(view.span,nav.followSpan??320):view.span},animate,tracking);
   }
   function select(point){marker.visible=!!point;if(point)marker.position.copy(world(point,datum));}
   function project(position,camera){
@@ -228,7 +229,7 @@ export function buildScene(viewport, config, survey, invalidate) {
       }
       if(branchLines){
         centerline.visible=false;
-        mainline.visible=state.mainline&&!isolatedPart;
+        mainline.visible=state.mainline&&!isolatedPart&&!(state.centerline&&(state.xray||mode==='profile'));
         for(const {line,item} of branchLines){
           line.visible=state.centerline&&!state.xray&&mode!=='profile'&&(part===item||(!item.minor&&!item.fromEntrance&&!isolatedPart));
           line.material.color.set(part&&item!==part?'#8798a7':item.color);
@@ -256,7 +257,7 @@ export function buildScene(viewport, config, survey, invalidate) {
         const pinned=object!==trailPin||xray||!!branchLines&&mode==='profile';
         overlay(object.children[1],order,pinned);overlay(object.children[0],order+1,pinned);
       }
-      dipGap.visible=Boolean(dip&&state.bottomGap&&mode!=='profile');
+      dipGap.visible=Boolean(dip&&state.bottomGap&&mode!=='profile'&&(!isolatedPart||isolatedPart.indices.has(survey.stations.indexOf(dip))));
       if(dipGap.visible){
         const surface=elevation.sample(...dip.point.slice(0,2));
         dipGap.visible=surface!==null;

@@ -52,11 +52,28 @@ for(const [id,name] of [[28978253,'Karagöl'],[279680893,'Çiniligöl']]){
 
 const three=new URL('../viewer/core/vendor/three.module.min.js',import.meta.url).href;
 registerHooks({resolve(specifier, context, next){return specifier==='three'?{url:three,shortCircuit:true}:next(specifier,context);}});
+const {branchRoutes,fitView}=await import('../viewer/core/branches.js');
+const {sectionAzimuth}=await import('../viewer/core/section.js');
+const configured=adaptSurvey(await json('kopek.json'),manifest.survey);
+const fullTrail=branchRoutes(configured,manifest.survey);
+assert.equal(fullTrail.length,trail.length);
+assert.equal(configured.main.length,data.main.length);
+assert.equal(configured.edges.length,57);
+assert.equal(manifest.imagery.baseZoom,15);
+assert.equal(manifest.navigation.orthographic,true);
+assert.deepEqual(configured.sections.map(item=>item.end),['46','52','5a','15a2','21a']);
 const {elevationModel}=await import('../viewer/core/terrain.js');
 const {imageryCache}=await import('../viewer/core/imagery.js');
 const browserFetch=globalThis.fetch;
 globalThis.fetch=async(url)=>new Response(await readFile(new URL(url)));
 const model=await elevationModel(manifest.terrain,data,new URL('viewer/data/kopek/manifest.json',root),assert.fail);
+for(const part of configured.sections){
+  assert.equal(part.trail.stations[0].id,'0');
+  assert.equal(part.trail.stations.at(-1).id,part.end);
+  const fit=fitView(manifest,configured,model,part,'section',sectionAzimuth(part.sectionPath));
+  assert.ok(fit.target.every(Number.isFinite));
+  assert.ok(part.edges.every(([a,b])=>configured.edges.some(pair=>pair.includes(a)&&pair.includes(b))));
+}
 assert.equal(model.outer.rows,335);
 assert.equal(model.outer.product,'alos');
 assert.equal(model.outer.vertical,'EGM96');
@@ -86,4 +103,4 @@ assert.equal(requests.filter(url=>url.includes('/18/')).length,1);
 cache.dispose();globalThis.fetch=browserFetch;
 if(oldStorage)Object.defineProperty(globalThis,'sessionStorage',oldStorage);else delete globalThis.sessionStorage;
 delete globalThis.createImageBitmap;
-console.log(`PASS: four original imagery quadrants, ${caves.features.length} Bolkar cave points, ${data.stations.length} station transforms, ${trail.stations.length} trail stations, 829 KMZ vertices, lakes, hybrid DEM and failed-child imagery fallback.`);
+console.log(`PASS: five connected sections, four original imagery quadrants, ${caves.features.length} Bolkar cave points, ${data.stations.length} station transforms, ${trail.stations.length} trail stations, 829 KMZ vertices, lakes, hybrid DEM and failed-child imagery fallback.`);

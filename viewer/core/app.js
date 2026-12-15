@@ -158,7 +158,7 @@ async function main(){
     };
   }
   function changePart(next){
-    part=next;viewer.focus(part);markBranch(part);select(-1);hover=-1;
+    part=next;viewer.focus(part);markBranch?.(part);select(-1);hover=-1;
     currentProfile={...config.views.profile,azimuth:part?.azimuth??config.views.profile.azimuth};
     get('profile-preset').textContent=part?'Sıfırla':currentProfile.label;
     get('profile-preset').title='Varsayılan yön · '+currentProfile.azimuth+'°';
@@ -168,7 +168,7 @@ async function main(){
     for(const key of ['cave','xray'])if(!controls.state[key])get(key).click();
     if(!controls.state.centerline)get('layer-centerline').click();
   }
-  if(data.parts){
+  if(config.survey.branches){
     markBranch=branchControls(get,data,controls,next=>{
       changePart(next);showCave();
       setView(['profile','top','section'].includes(viewer.mode)?viewer.mode:'cave');
@@ -180,7 +180,7 @@ async function main(){
   }
   function setView(name,override){
     if(data.parts){
-      if(part?.fromEntrance&&!['section','profile'].includes(name))changePart(null);
+      if(part?.fromEntrance&&name!=='section'&&!(name==='profile'&&config.survey.branches))changePart(null);
       if(name==='area'&&part)changePart(null);
       if(sectionControls){
         sectionControls.hidden=name!=='section';
@@ -212,7 +212,7 @@ async function main(){
   };
   function rotateProfile(angle,animate){
     hover=-1;
-    if(data.parts)viewer.preset('profile',animate,fitView(config,data,elevation,part,'profile',angle));
+    if(config.survey.branches)viewer.preset('profile',animate,fitView(config,data,elevation,part,'profile',angle));
     else viewer.move({...viewer.view,azimuth:angle},animate);
   }
   azimuth.oninput=()=>rotateProfile(Number(azimuth.value),false);
@@ -230,7 +230,7 @@ async function main(){
     }
     if(data.parts){
       get('entrance').textContent=part&&!part.fromEntrance?'Başlangıç':'Giriş';
-      get('bottom').textContent=part?.fromEntrance?'Hat sonu':part?'Kol sonu':config.survey.destinationLabel;
+      get('bottom').textContent=part?.end&&part.end===config.survey.bottomId?'Dip':part?.fromEntrance?'Hat sonu':part?'Kol sonu':config.survey.destinationLabel;
       get('entrance').title=trail.stations[0].id;get('bottom').title=trail.stations.at(-1).id;
       slider.setAttribute('aria-label',trail.stations[0].id+' – '+trail.stations.at(-1).id+' · mesafe');
     }
@@ -323,7 +323,7 @@ async function main(){
     }
     if(imageCredit)imageCredit.hidden=!state.satellite||state.relief||!state.terrain||(mode==='profile'&&!stats.rendered);
     if(originalCredit)originalCredit.hidden=!state.satellite||state.relief||!state.terrain||mode==='profile'||!stats.originalTiles;
-    if(osmCredit)osmCredit.hidden=mode==='profile'||(!state.context&&!state.lakes);
+    if(osmCredit)osmCredit.hidden=mode==='profile'||mode==='section'||(!state.context&&!state.lakes);
     if(mode==='profile'){
       const az=((Math.round(viewer.view.azimuth)%360)+360)%360;
       azimuth.value=az;azimuthValue.textContent=`${az}°`;
@@ -350,7 +350,7 @@ async function main(){
     if(inletLabel)positionAnnotation(inletLabel,state.entrance&&(!['profile','section'].includes(mode)||!part||part.indices.has(data.stations.indexOf(inlet))));
     for(const place of places)positionAnnotation(place,state.places&&!(['profile','section'].includes(mode)&&part));
     for(const group of geodata){
-      const enabled=state[group.type]&&mode!=='profile';
+      const enabled=state[group.type]&&mode!=='profile'&&mode!=='section';
       group.object.visible=enabled&&state.terrain;
       for(const label of group.labels)positionAnnotation(label,enabled);
     }

@@ -7,7 +7,7 @@
   <link rel="stylesheet" href="../ui/viewer.css">
   <script type="importmap">{"imports":{"three":"../core/vendor/three.module.min.js"}}</script>
 </head>
-<body data-manifest="../data/kopek/manifest.json">
+<body class="cutaways" data-manifest="../data/kopek/manifest.json">
   <main id="viewport" tabindex="0" aria-label="3B mağara. Ok tuşlarıyla döndürün, artı ve eksiyle yakınlaştırın."></main>
   <header><div class="row"><a class="glass icon" href="../../index.html" data-icon="back" aria-label="Ana sayfa"></a><div><h1>Yeni Köpek <span>3D</span></h1><small id="subtitle">Köpek Düdeni · BÜMAK</small></div></div><div class="row"><button class="glass" id="layers-button" data-icon="layers" aria-label="Katmanlar" aria-controls="layers" aria-expanded="false"><span class="wide">Katmanlar</span></button><button class="glass icon" id="info" data-icon="info" aria-label="Bilgi"></button></div></header>
   <div class="surface glass" role="group" aria-label="Yüzey görünümü"><button id="satellite" aria-pressed="true">Uydu</button><button id="relief" aria-pressed="false">Rölyef</button></div>
@@ -20,11 +20,14 @@
   </aside>
   <aside id="station" class="glass station" hidden><button id="close-station" class="icon" data-icon="close" aria-label="İstasyon bilgisini kapat"></button><h2 id="station-title"></h2><dl id="station-info"></dl></aside>
   <div id="status" class="glass" role="status">Mağara hazırlanıyor…</div>
+  <div id="section-controls" class="glass strip" hidden>
+    <label for="section-route">Kesit</label><select id="section-route" aria-label="Kesit güzergâhı"></select><output id="section-length"></output>
+  </div>
   <div id="profile" class="glass strip" hidden><select id="profile-branch" aria-label="Profil kolu" hidden></select><label for="azimuth">Bakış</label><input id="azimuth" type="range" min="0" max="359" aria-label="Profil bakış azimutu"><output id="azimuth-value"></output><button id="profile-preset">BKB → DGD</button></div>
   <div id="trail" class="glass strip" aria-label="Ana ölçüm hattında gezin"><button id="entrance">Giriş</button><input id="progress" type="range" min="0" max="1" step="0.1" value="0" aria-label="Girişten ölçüm hattı mesafesi"><button id="bottom">Dip</button><output id="trail-value"></output></div>
-  <nav aria-label="Görünüm"><button data-icon="cube" data-view="area" aria-pressed="true">Arazi</button><button data-icon="cube" data-view="cave" aria-pressed="false">Mağara</button><button data-icon="map" data-view="top" aria-pressed="false">Üstten</button><button data-icon="profile" data-view="profile" aria-pressed="false">Profil</button></nav>
+  <nav aria-label="Görünüm"><button data-icon="cube" data-view="area" aria-pressed="true">Arazi</button><button data-icon="cube" data-view="cave" aria-pressed="false">Mağara</button><button data-icon="map" data-view="top" aria-pressed="false">Üstten</button><button data-icon="section" data-view="section" aria-pressed="false">Kesit</button><button data-icon="profile" data-view="profile" aria-pressed="false">Profil</button></nav>
   <footer><div id="scale"><span></span></div><div id="credits" aria-label="Veri kaynakları"></div></footer>
-  <dialog id="help" class="glass"><form method="dialog"><button class="icon" data-icon="close" aria-label="Kapat"></button></form><h2>Köpek Düdeni 3D</h2><p>Sürükleyerek döndür, sağ tuşla kaydır. Profilde istasyona dokunarak kotları inceleyebilirsin.</p><p>Ölçüm ekibi Bartu Erkon ve Beyza Adıgüzel · Walls SRV · 58 istasyon.</p></dialog>
+  <dialog id="help" class="glass"><form method="dialog"><button class="icon" data-icon="close" aria-label="Kapat"></button></form><h2>Köpek Düdeni 3D</h2><p>Sürükleyerek döndür, sağ tuşla kaydır. Profilde istasyona dokunarak kotları inceleyebilirsin. Kesitte girişten dibe, 52 numaralı istasyona veya yan kollara giden ölçüm hatlarından birini seç. Kireçtaşı dokusu görsel amaçlıdır.</p><p>Ölçüm ekibi Bartu Erkon ve Beyza Adıgüzel · Walls SRV · 58 istasyon.</p></dialog>
   <script type="module" src="../core/app.js"></script>
 </body>
 </html>

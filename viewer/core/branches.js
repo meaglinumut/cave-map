@@ -1,13 +1,13 @@
 import {profileBounds} from './profile.js';
-import {connectedTrail} from './trail.js';
+import {connectedTrail,createTrail} from './trail.js';
 
 // A leg may be traversed in either direction, even inside a survey loop.
 const legKey=(a,b,count)=>Math.min(a,b)*count+Math.max(a,b);
 
 export function branchRoutes(data,config){
   const {entranceId,destinationId}=config;
-  const main=connectedTrail(data,data.edges,[entranceId,destinationId]);
-  data.main=main.stations.map(s=>s.point);
+  const main=destinationId?connectedTrail(data,data.edges,[entranceId,destinationId]):createTrail(data,config);
+  if(destinationId)data.main=main.stations.map(s=>s.point);
   for(const part of data.parts)if(part.path){
     part.trail=connectedTrail(data,part.edges,part.path);
     part.sectionPath=part.trail.stations.map(s=>s.point);
@@ -144,7 +144,7 @@ export function indexVolume(positions,indices,edges,points){
 
 // WebGL line widths are typically limited to one pixel. Use the original
 // screen-space stroke style for X-ray and orthographic profile overlays.
-export function branchInk(viewport,parts){
+export function branchInk(viewport,parts,mainPath){
   const ink=document.createElement('canvas'),ctx=ink.getContext('2d');
   ink.style.pointerEvents='none';viewport.append(ink);
   return (camera,points,active,profile,state,width,height,pin)=>{
@@ -168,6 +168,15 @@ export function branchInk(viewport,parts){
     const focus=active?.strokes??(active?[active]:main);
     for(const item of focus)draw(item,'#ffffffe0',active?4.7:4);
     for(const item of focus)draw(item,item.color,active?2.8:2.2);
+    // Keep the optional dashed main line visible above the opaque strokes.
+    if(state.mainline&&!active&&mainPath){
+      ctx.beginPath();
+      mainPath.forEach((p,i)=>{
+        const [x,y]=project(p);
+        if(i)ctx.lineTo(x,y);else ctx.moveTo(x,y);
+      });
+      ctx.setLineDash([7,5]);ctx.strokeStyle='#e17828';ctx.lineWidth=2.5;ctx.stroke();ctx.setLineDash([]);
+    }
     function dot([x,y],r,color){
       ctx.beginPath();ctx.arc(x,y,r,0,2*Math.PI);ctx.fillStyle=color;ctx.fill();
       ctx.lineWidth=1.4;ctx.strokeStyle='white';ctx.stroke();

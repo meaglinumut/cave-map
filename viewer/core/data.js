@@ -37,7 +37,27 @@ export function unmercator(x, y) {
 
 export function adaptSurvey(data, config) {
   const stations = data.stations.map(([id, surface, gap, lat, lon], i) => ({id, surface, gap, lat, lon, point: data[2][i]}));
-  if(!config?.branches)return {stations, grid: data.z, lines: data[1], main: data[6]};
+  if(!config?.branches){
+    const survey={stations,grid:data.z,lines:data[1],main:data[6]};
+    if(!config?.sections)return survey;
+    // Legacy line streams use XYZ coordinates and null separators.
+    // Resolve each leg to a unique measured station pair, never by order.
+    const edges=[];
+    let previous=null;
+    for(const p of survey.lines){
+      if(!p){previous=null;continue;}
+      const matches=[];
+      stations.forEach(({point},i)=>{
+        if(Math.hypot(...p.map((v,j)=>v-point[j]))<.001)matches.push(i);
+      });
+      if(matches.length!==1)throw Error('Kesit hattı istasyonu doğrulanamadı');
+      const i=matches[0];
+      if(previous!==null)edges.push([previous,i]);
+      previous=i;
+    }
+    const part={edges,lines:survey.lines,color:'#143f5b',indices:new Set(edges.flat())};
+    return {...survey,edges,parts:[part]};
+  }
   const parts=[...config.branches,...config.minor].map((item,index)=>{
     const minor=index>=config.branches.length;
     const edges=minor?data.minor[index-config.branches.length]:data.branches[index];

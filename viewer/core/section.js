@@ -23,7 +23,7 @@ export function sectionFrame(path){
   return {matrix,uv,left,right,back,front,c,s};
 }
 
-export function createSection(group,model,datum,{resolution,material:style}){
+export function createSection(group,model,datum,{resolution,material:style,bottomMargin=220}){
   const matrix=new T.Matrix3();
   const limestone=style==='limestone';
   const material=limestone?limestoneMaterial():new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide});
@@ -54,7 +54,7 @@ export function createSection(group,model,datum,{resolution,material:style}){
 
     // Construct one wall exactly on the survey XY, never on offset banks.
     const positions=[],colors=[],indices=[];
-    const base=Math.min(...path.map(p=>p[2]))-datum-220;
+    const base=Math.min(...path.map(p=>p[2]))-datum-bottomMargin;
     const topColor=new T.Color(0xd3c1a4),bottomColor=new T.Color(0x806856);
     let previous=-1;
     function sample(x,y){
@@ -67,7 +67,7 @@ export function createSection(group,model,datum,{resolution,material:style}){
       if(previous>=0)indices.push(previous,k,previous+1,k,k+1,previous+1);
       previous=k;
     }
-    const reach=Math.hypot(model.local.width,model.local.height);
+    const reach=Math.hypot(model.outer?.cols*model.outer?.step||model.local.width,model.outer?.rows*model.outer?.step||model.local.height);
     const a=path[0],b=path.at(-1);
     for(let d=Math.ceil(reach/5)*5;d>0;d-=5)sample(a[0]-d*c,a[1]+d*s);
     sample(a[0],a[1]);

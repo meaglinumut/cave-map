@@ -123,3 +123,6 @@ dialog::backdrop{background:#13263166}
 #section-length{min-width:44px;text-align:right}
 @media(max-width:930px){#section-controls{top:calc(var(--header) + 53px)}}
 @media(max-width:540px){#section-controls{width:calc(100vw - 20px)}#section-route{flex:1}#section-controls label{display:none}}
+
+@media(max-width:1050px){.cutaways #credits{position:absolute;bottom:2px;right:4px;max-width:90%;font-size:8px}}
+@media(max-width:600px){.cutaways nav svg{display:none}.cutaways nav button{padding:0 4px;font-size:11px}.cutaways #trail{max-width:calc(100vw - 8px);gap:3px}.cutaways #trail button{padding:0 4px}}
