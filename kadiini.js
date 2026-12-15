@@ -274,6 +274,48 @@ document.querySelectorAll('[data-focus]').forEach(btn=>{
   };
 });
 
+// BAT 2017, güncel CSV. Yalnızca numara ve takson bilgisi kullanılır.
+const batRecords=[["Hoplopholcus asiaeminoris","2,3,14,65",5,"BAT: Türkiye endemiği"],["Hoplopholcus sp.","5,7,28,29,65",6,"Ön teşhis; tür düzeyi belirsiz"],["Tegenaria percuriosa","36",6,"Bir örnek"],["Tegenaria sp.","25,36",7,"Ön teşhis"],["Dysderocrates sp.","4,31,60",7,"BAT: bilim için yeni olabileceği bildirilen takson; ön teşhis"],["Harpactea sp.","67",7,"Ön teşhis"],["Pritha sp.","3",7,"Cins düzeyi"],["Lepthyphantes leprosus","35",8,""],["Centromerus sp.","35",8,"Cins düzeyi"],["Troglohyphantes sp.","31",8,"Ön teşhis"],["Eurygyrus bilselii","12,13,17,19,46,47",9,"BAT: mağara içi hassasiyet değerlendirmesi"],["Troglophilus gajaci","40,45,48",11,"BAT: düşük yoğunluk; örnekleme sakıncalı görülmüş"],["Ovaliptila alanya","6,9,15,16,20,21,23,24,27,37,42,44,51,52,55,58,62,68,69",12,"Geniş dağılım; rastgele örnekleme önerilmiyor"]];
+function rebuildBAT(){
+  const stations=new Map([...byId('istasyon').children].map(g=>[g.querySelector('title').textContent.replace(/^İstasyon /,''),g.querySelector('circle')]));
+  const records=new Map();
+  for(const [name,list,page,note] of batRecords)for(const id of list.split(',')){
+    if(!records.has(id))records.set(id,[]);
+    records.get(id).push({name,page,note});
+  }
+  const ns='http://www.w3.org/2000/svg';
+  const groups=[byId('BAT_istasyon'),byId('Ovaliptila_BAT')];
+  groups.forEach(g=>g.replaceChildren());
+  for(const [id,recs] of [...records].sort((a,b)=>Number(a[0])-Number(b[0]))){
+    const station=stations.get(id);
+    if(!station){console.warn('BAT istasyonu eşleşmedi:',id);continue;}
+    for(const [i,layer] of groups.entries()){
+      if(i===1&&!recs.some(r=>r.name==='Ovaliptila alanya'))continue;
+      const g=document.createElementNS(ns,'g'),title=document.createElementNS(ns,'title'),p=document.createElementNS(ns,'circle');
+      g.dataset.station=id;g.dataset.taxa=recs.map(r=>r.name).join('|');
+      title.textContent='BAT istasyonu '+id+' · '+recs.length+' takson\n'+recs.map(r=>r.name+'\nBAT 2017, PDF s. '+(r.page-1)+' / BAT 2017 Ara Rapor 2, PDF s. '+r.page+(r.note?'\n'+r.note:'')).join('\n\n')+'\n\nDönem: Şubat/Ekim 2017 birleşik liste; kayıt bazında dönem ayrılmamış.\nKonum: yalnızca istasyon numarası eşleşmesi. BAT ve AKÜMAK istasyonlarının saha özdeşliği doğrulanmadı. CSV koordinatları kullanılmadı.';
+      for(const a of ['cx','cy'])p.setAttribute(a,station.getAttribute(a));
+      p.setAttribute('r',i===1?'1.15':'.88');p.setAttribute('fill',i===1?'#b32070':'#693aa2');p.setAttribute('stroke','white');p.setAttribute('stroke-width',i===1?'.3105':'.2376');
+      g.append(title,p);layer.append(g);
+    }
+  }
+}
+function filterBAT(){
+  if(!atlas)return;
+  const taxon=byId('batTaxon').value;
+  let n=0,total=0;
+  for(const el of byId('BAT_istasyon').children){
+    const taxa=el.dataset.taxa.split('|'),match=!taxon||taxa.includes(taxon);
+    el.style.display=match?'':'none';
+    if(match){n++;total+=taxon?1:taxa.length;}
+  }
+  for(const el of byId('Ovaliptila_BAT').children)el.style.display=(!taxon||taxon==='Ovaliptila alanya')?'':'none';
+  byId('batCount').textContent=n+' istasyon · '+total+' takson-istasyon kaydı';
+}
+byId('batTaxon').onchange=()=>{
+  if(!atlas)return;
+  enableLayer('BAT_istasyon');filterBAT();closeInfo();draw();
+};
 const inputs=document.querySelectorAll('[data-layer]');
 inputs.forEach(input => input.onchange=()=>{
   apply(input);
@@ -291,6 +333,7 @@ async function loadPlan() {
   if(svg.localName!=='svg') throw Error('SVG');
   wrapper.replaceChildren(document.importNode(svg,true));
   atlas=wrapper.querySelector('svg');
+  rebuildBAT();
   for(const mark of atlas.querySelectorAll('.surface-feature > :not(.under)')) mark.classList.add('target');
   const sectors=byId('sektor_temsil').children;
   [...byId('sektor_sema').children].forEach((el,i)=>{
@@ -311,6 +354,7 @@ async function loadPlan() {
     }
   }
   inputs.forEach(apply);
+  filterBAT();
   if(location.hash==='#agiz') byId('mouthView').click();
   else if(location.hash==='#karanlik-zon') locateDark();
   else if(location.hash==='#maden') byId('both').click();

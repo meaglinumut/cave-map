@@ -146,22 +146,24 @@ svg .target{pointer-events:visiblePainted;cursor:pointer}
 <small><i style="background:#ab393b"></i>Nekropol <i style="background:#b86b0b"></i>Tören <i style="background:#007762"></i>Yaşam<br>Sektörler şematiktir. Katalog için sektöre tıklayın.</small>
 </details>
 <details id="biology"><summary>Biyoloji</summary>
-<label><input type="checkbox" data-layer="BAT_istasyon"><i style="background:#693aa2"></i>BAT istasyonları</label>
+<label><input type="checkbox" data-layer="BAT_istasyon"><i style="background:#693aa2"></i>BAT istasyonları (43)</label>
+<label for="batTaxon">BAT takson filtresi</label><select id="batTaxon" style="width:100%;font:inherit" aria-label="BAT takson filtresi"><option value="">Tüm taksonlar (13)</option><option value="Hoplopholcus asiaeminoris">Hoplopholcus asiaeminoris (4)</option><option value="Hoplopholcus sp.">Hoplopholcus sp. (5)</option><option value="Tegenaria percuriosa">Tegenaria percuriosa (1)</option><option value="Tegenaria sp.">Tegenaria sp. (2)</option><option value="Dysderocrates sp.">Dysderocrates sp. (3)</option><option value="Harpactea sp.">Harpactea sp. (1)</option><option value="Pritha sp.">Pritha sp. (1)</option><option value="Lepthyphantes leprosus">Lepthyphantes leprosus (1)</option><option value="Centromerus sp.">Centromerus sp. (1)</option><option value="Troglohyphantes sp.">Troglohyphantes sp. (1)</option><option value="Eurygyrus bilselii">Eurygyrus bilselii (6)</option><option value="Troglophilus gajaci">Troglophilus gajaci (3)</option><option value="Ovaliptila alanya">Ovaliptila alanya (19)</option></select>
+<small id="batCount" aria-live="polite">43 istasyon · 48 takson-istasyon kaydı</small>
 <label><input type="checkbox" data-layer="Ovaliptila_BAT"><i style="background:#b32070"></i><em>O. alanya</em> · BAT</label>
 <div class="land"><label><input type="checkbox" checked data-layer="darkRecord"><i style="background:#a00958"></i><em>O. alanya</em> · 2020</label><button id="locateDark" title="Karanlık zon kaydına git" aria-label="Karanlık zon kaydına git">◎</button></div>
 <small>Kesikli çember yaklaşık konumu gösterir. Açıklık hipotezi için bilgi simgesine tıklayın.</small>
 <label><input type="checkbox" data-layer="zon_model">Ekolojik zonlar</label>
-<small><i style="background:#e5961e"></i>Giriş <i style="background:#049785"></i>Alacakaranlık <i style="background:#405da9"></i>Karanlık<br>BAT eşleştirmeleri istasyon numarasına dayanır. Zonlar yaklaşıktır.</small>
+<small><i style="background:#e5961e"></i>Giriş <i style="background:#049785"></i>Alacakaranlık <i style="background:#405da9"></i>Karanlık<br>BAT noktaları yalnızca istasyon numarasına göre eşleştirildi; saha özdeşliği doğrulanmadı. CSV koordinatları kullanılmadı. Zonlar yaklaşıktır.</small>
 </details>
 <details><summary>Kaynaklar ve notlar</summary>
 <p>AKÜMAK, Eylül 2020. Çizim Deniz Can Çay. Girişte E. Gilli, E. Tok ve A. Yamaç’ın 2015 planından yararlanılmıştır.</p>
 <p>G. Demir (2024), Hacettepe Üniversitesi, yüksek lisans tezi. Şekil 3 ve 18, Tablo 1 ve 3, katalog. Sektörler tekil buluntu konumlarını göstermez.</p>
-<p>BAT (2017) ara raporu ve <a href="https://doi.org/10.16970/entoted.770018">Aydın ve Şen (2020)</a>, Şekil 2 ve Tablo 5. BAT katmanında 19 istasyon vardır. 2020 çalışmasındaki 1.700–1.800 m kaydı, işaretli plan kesiti esas alınarak ayrıca gösterilmiştir. Kesin istasyon bilinmiyor.</p>
+<p>BAT (2017) ara raporu ve <a href="https://doi.org/10.16970/entoted.770018">Aydın ve Şen (2020)</a>, Şekil 2 ve Tablo 5. BAT 2017 katmanında 43 istasyon, 13 takson ve 48 takson-istasyon kaydı vardır (güncel CSV). Bunların 19 istasyonunda Ovaliptila alanya kaydı vardır. Şubat/Ekim 2017 birleşik liste; kayıt bazında dönem ayrılmamıştır. 2020 çalışmasındaki 1.700–1.800 m kaydı, işaretli plan kesiti esas alınarak ayrıca gösterilmiştir. Kesin istasyon bilinmiyor.</p>
 <p>WGS 84 / UTM 36N • Grid kuzeyi. Plan, ağız referansına göre 23,13 m batıya ve 12,73 m güneye kaydırıldı. Uydu görüntüsü ve yüzey sınırları sabit tutuldu. Çizim ve ölçüm hatları yer yer ayrışır.</p>
 </details>
 </aside>
 <div id="north">K<br>▲</div><div id="scale"></div>
 <small id="note">Sürükle · Tekerlekle yakınlaştır · Noktaya tıkla</small>
 <section id="info" hidden aria-live="polite"><button aria-label="Bilgiyi kapat">×</button><div id="record"></div><div id="sourceDark" hidden><a href="https://doi.org/10.16970/entoted.770018" target="_blank" rel="noopener">Aydın ve Şen (2020)</a> · s. 549, Şekil 2 · s. 551, Tablo 5 · s. 553, tartışma</div></section>
-<script src="kadiini.js?v=10"></script>
+<script src="kadiini.js?v=11"></script>
 </body></html>
