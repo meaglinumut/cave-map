@@ -276,6 +276,28 @@ document.querySelectorAll('[data-focus]').forEach(btn=>{
 
 // BAT 2017, güncel CSV. Yalnızca numara ve takson bilgisi kullanılır.
 const batRecords=[["Hoplopholcus asiaeminoris","2,3,14,65",5,"BAT: Türkiye endemiği"],["Hoplopholcus sp.","5,7,28,29,65",6,"Ön teşhis; tür düzeyi belirsiz"],["Tegenaria percuriosa","36",6,"Bir örnek"],["Tegenaria sp.","25,36",7,"Ön teşhis"],["Dysderocrates sp.","4,31,60",7,"BAT: bilim için yeni olabileceği bildirilen takson; ön teşhis"],["Harpactea sp.","67",7,"Ön teşhis"],["Pritha sp.","3",7,"Cins düzeyi"],["Lepthyphantes leprosus","35",8,""],["Centromerus sp.","35",8,"Cins düzeyi"],["Troglohyphantes sp.","31",8,"Ön teşhis"],["Eurygyrus bilselii","12,13,17,19,46,47",9,"BAT: mağara içi hassasiyet değerlendirmesi"],["Troglophilus gajaci","40,45,48",11,"BAT: düşük yoğunluk; örnekleme sakıncalı görülmüş"],["Ovaliptila alanya","6,9,15,16,20,21,23,24,27,37,42,44,51,52,55,58,62,68,69",12,"Geniş dağılım; rastgele örnekleme önerilmiyor"]];
+const dipRecords=[["A",["41"],17,5,4,2,6],["B",["37","37A","38","39"],47,11,14,4,18],["C",["35","36","37"],4,1,2,0,1],["D",["33","34"],2,1,1,0,0],["30A",["30"],4,0,0,1,3],["E",["27","28A","29"],null,null,null,null,null],["F",["28","27","26","25","24"],8,2,1,1,4],["G",["28","28A","22"],8,2,4,0,2]];
+function rebuildDIP(){
+  const stations=new Map([...byId('istasyon').children].map(g=>[g.querySelector('title').textContent.replace(/^İstasyon /,''),g.querySelector('circle')]));
+  const byStation=new Map(),ns='http://www.w3.org/2000/svg';
+  function describe(r){
+    return 'DIP sektör '+r[0]+' · referans istasyonları: '+r[1].join(', ')+'\n'+(r[2]===null?'MNI tablosunda yer almıyor (veri yok).':'MNI: '+r[2]+' | Kadın: '+r[3]+' | Erkek: '+r[4]+' | Belirsiz erişkin: '+r[5]+' | Bebek/çocuk: '+r[6])+'\nSektör toplamı; istasyon başına değil.\nYılmaz Usta (2019), DIP PDF s. 11, Tablo 1; istasyonlar Demir ve Türkmen (2019), s. 143';
+  }
+  for(const r of dipRecords){
+    for(const id of r[1]){if(!byStation.has(id))byStation.set(id,[]);byStation.get(id).push(r);}
+    const marker=[...byId('sektor_temsil').children].find(g=>g.querySelector('title').textContent.startsWith(r[0]+' •'));
+    if(marker){const t=marker.querySelector('title');if(r[2]===null)t.textContent=t.textContent.replace('0 birey','MNI verisi yok');t.textContent+='\n\n'+describe(r);}
+  }
+  const layer=document.createElementNS(ns,'g');layer.id='DIP_ref';layer.setAttribute('transform',byId('istasyon').getAttribute('transform'));
+  for(const [id,recs] of byStation){const station=stations.get(id);if(!station)continue;
+    const g=document.createElementNS(ns,'g'),title=document.createElementNS(ns,'title'),p=document.createElementNS(ns,'circle');
+    title.textContent='DIP referans istasyonu '+id+'\n\n'+recs.map(describe).join('\n\n')+'\n\nKonum yalnızca istasyon numarası eşleşmesine dayanır; tekil buluntu konumu değildir.';
+    for(const a of ['cx','cy'])p.setAttribute(a,station.getAttribute(a));p.setAttribute('r','1.7');p.setAttribute('fill','none');p.setAttribute('stroke','#d17b18');p.setAttribute('stroke-width','.6');
+    g.append(title,p);layer.append(g);
+    const stTitle=station.parentNode.querySelector('title');stTitle.textContent+='\n\n'+recs.map(describe).join('\n\n');
+  }
+  atlas.append(layer);
+}
 function rebuildBAT(){
   const stations=new Map([...byId('istasyon').children].map(g=>[g.querySelector('title').textContent.replace(/^İstasyon /,''),g.querySelector('circle')]));
   const records=new Map();
@@ -327,19 +349,20 @@ inputs.forEach(input => input.onchange=()=>{
   } else draw();
 });
 async function loadPlan() {
-  const response=await fetch('kadiini.svg?v=10');
+  const response=await fetch('kadiini.svg?v=11');
   if(!response.ok) throw Error('SVG '+response.status);
   const svg=new DOMParser().parseFromString(await response.text(),'image/svg+xml').documentElement;
   if(svg.localName!=='svg') throw Error('SVG');
   wrapper.replaceChildren(document.importNode(svg,true));
   atlas=wrapper.querySelector('svg');
   rebuildBAT();
+  rebuildDIP();
   for(const mark of atlas.querySelectorAll('.surface-feature > :not(.under)')) mark.classList.add('target');
   const sectors=byId('sektor_temsil').children;
   [...byId('sektor_sema').children].forEach((el,i)=>{
     el.querySelector('title').textContent=sectors[i].querySelector('title').textContent;
   });
-  for(const id of ['zon_model','istasyon','sektor_sema','sektor_temsil','BAT_istasyon','Ovaliptila_BAT','sondaj','giris','mouth','darkRecord']) {
+  for(const id of ['zon_model','istasyon','sektor_sema','sektor_temsil','BAT_istasyon','Ovaliptila_BAT','sondaj','giris','mouth','DIP_ref','darkRecord']) {
     const group=byId(id);
     group.parentNode.append(group);
     for(const el of group.children) {
