@@ -20,6 +20,16 @@ async function main(){
   const config=await read(manifestUrl), url=path=>new URL(path,manifestUrl);
   document.title=`${config.title} · BÜMAK`; get('subtitle').textContent=config.subtitle;
   const data=adaptSurvey(await read(url(config.survey.url)),config.survey);
+  if(config.terrain.gridUrl){
+    const raw=await read(url(config.terrain.gridUrl),'arrayBuffer');
+    const {cols,rows}=config.terrain.localGrid;
+    if(raw.byteLength!==cols*rows*2)throw Error('DEM örnek sayısı hatalı');
+    const view=new DataView(raw);
+    data.grid=Float32Array.from({length:cols*rows},(_,i)=>{
+      const value=view.getInt16(i*2,true);
+      return value===config.terrain.gridNoData?NaN:value;
+    });
+  }
   const mainRoute=data.parts?branchRoutes(data,config.survey):null,nav=config.navigation??{};
   let part=null,markBranch;
   const frame=geographicFrame(config.frame), datum=config.survey.entranceElevation;
@@ -30,7 +40,7 @@ async function main(){
   const controls=layerControls(get,invalidate,config);
   const terrain=createTerrain({scene:viewer.scene,renderer:viewer.renderer,model:elevation,frame,config:config.terrain,imagery:config.imagery,datum,base:manifestUrl,invalidate,report});
   viewport.dataset.anisotropy=terrain.anisotropy;viewport.dataset.gpuMaxAnisotropy=terrain.maxAnisotropy;
-  const profile=profileOverlay(viewport,datum,data,elevation,viewer.world);
+  const profile=profileOverlay(viewport,datum,data,elevation,viewer.world,config.profileSignedGap);
   const profileStatus=document.createElement('div');profileStatus.id='profile-status';profileStatus.hidden=true;document.body.append(profileStatus);
   const geodata=[];
   const note=get('data-note');
@@ -57,6 +67,10 @@ async function main(){
   if(elevation.outer){
     credit(elevation.outer.product==='alos'?' · ALOS AW3D30':' · Copernicus DEM',elevation.outer.source).title=elevation.outer.attribution;
     get('dem-credit').textContent=elevation.outer.attribution;
+  }
+  if(config.terrain.credit){
+    credit(' · '+config.terrain.credit);
+    get('dem-credit').textContent=config.terrain.credit;
   }
   const osmCredit=config.context?credit(' · © OpenStreetMap contributors','https://www.openstreetmap.org/copyright'):null;
 
@@ -98,12 +112,13 @@ async function main(){
   }
   if(config.route)read(url(config.route)).then(collection=>addGeo(collection,'route')).catch(e=>report(`Kamp yolu açılamadı · ${e.message}`));
   if(config.context)read(url(config.context)).then(collection=>{addGeo(collection,'context');addGeo(collection,'lakes');}).catch(e=>report(`Çevre verisi açılamadı · ${e.message}`));
-  if(config.caves)read(url(config.caves)).then(collection=>addGeo(collection,'caves')).catch(e=>report(`Bolkar mağara noktaları açılamadı · ${e.message}`));
+  if(config.caves)read(url(config.caves)).then(collection=>addGeo(collection,'caves')).catch(e=>report(`${config.caveLayerLabel??'Bolkar mağara noktaları'} açılamadı · ${e.message}`));
+  if(config.camp)read(url(config.camp)).then(collection=>addGeo(collection,'camp')).catch(e=>report(`Kamp noktası açılamadı · ${e.message}`));
   if(config.survey.mesh)loadVolume(config.survey,url).then(mesh=>viewer.loadMesh(...mesh)).catch(e=>report(`Hacim modeli açılamadı · ${e.message}`));
 
   const inlet=data.stations.find(s=>s.id===config.survey.entranceId);
   const inletLabel=inlet?mapAnnotation(viewport,viewer.world(inlet.point),config.survey.entranceLabel??'Giriş','entrance',-1):null;
-  if(inlet)get('subtitle').textContent=`${format(inlet.lat,6)}° K · ${format(inlet.lon,6)}° D`;
+  if(inlet&&!config.preserveSubtitle)get('subtitle').textContent=`${format(inlet.lat,6)}° K · ${format(inlet.lon,6)}° D`;
   const places=data.marks?.map(([name,p])=>mapAnnotation(viewport,viewer.world(p),name,'place',1))??[];
   let selected=null,tapFocus=null,hover=-1,trailPosition=null,activeCamera=null;
   function availableStation(){return controls.state.cave&&(controls.state.model||controls.state.centerline||controls.state.mainline||controls.state.stations);}
@@ -163,6 +178,18 @@ async function main(){
     get('profile-preset').textContent=part?'Sıfırla':currentProfile.label;
     get('profile-preset').title='Varsayılan yön · '+currentProfile.azimuth+'°';
     setupTrail();
+  }
+  if(config.focusEntrance&&inletLabel){
+    const marker=inletLabel.marker;
+    marker.removeAttribute('aria-hidden');
+    marker.setAttribute('role','button');
+    marker.setAttribute('tabindex','0');
+    marker.setAttribute('aria-label',config.survey.entranceLabel+' mağarasına odaklan');
+    marker.style.pointerEvents='auto';marker.style.cursor='pointer';
+    const focus=()=>{changePart(null);showCave();setView('cave');};
+    for(const type of ['pointerdown','pointerup','dblclick'])marker.addEventListener(type,event=>event.stopPropagation());
+    marker.addEventListener('click',event=>{event.stopPropagation();focus();});
+    marker.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();event.stopPropagation();focus();}});
   }
   function showCave(){
     for(const key of ['cave','xray'])if(!controls.state[key])get(key).click();
@@ -309,7 +336,7 @@ async function main(){
 
   function draw(){
     queued=0;if(!viewer.width||!viewer.height)return;
-    const state=controls.state.cave?controls.state:{...controls.state,model:false,centerline:false,mainline:false,stations:false,entrance:false,walls:false,ends:false,places:false}, mode=viewer.mode, cam=viewer.camera(state.terrain&&state.opacity>0?elevation.sample:null);
+    const state=controls.state.cave?controls.state:{...controls.state,model:false,centerline:false,mainline:false,stations:false,entrance:config.independentEntrance?controls.state.entrance:false,walls:false,ends:false,places:false}, mode=viewer.mode, cam=viewer.camera(state.terrain&&state.opacity>0?elevation.sample:null);
     activeCamera=cam;
     const stats=terrain.update(cam,viewer.width,viewer.height,state,mode,mode==='profile'?(part?.lines??data.lines):(part?.sectionPath??data.main));
     viewport.dataset.terrainTiles=stats.rendered;

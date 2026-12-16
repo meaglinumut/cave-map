@@ -13,14 +13,15 @@ export function layerControls(get, update, config) {
     ['entrance','Giriş noktası','#bf371e',true,config.survey.entranceId!==undefined,'dot'],
     ['bottom','En düşük istasyon','#137768',false,config.survey.bottomId!==undefined,'dot'],
     ['bottomGap','En düşük istasyon DEM farkı','#137768',false,config.survey.bottomId!==undefined,'dash'],
-    ['places','Önemli noktalar','#713226',false,config.survey.branches,'dot'],
+    ['places','Önemli noktalar','#713226',false,config.survey.branches&&!config.hideEmptyPlaces,'dot'],
     ['walls','Duvar atışları','#886354',false,config.survey.branches,'dash'],
     ['ends','Duvar noktaları','#72422b',false,config.survey.branches,'dot'],
     ['contours','Eşyükselti eğrileri · 50 m','#756853',false,true,'dash'],
     ['route','Kamp yolu ve kamp','#ec4397',true,config.route],
     ['lakes','Göl sınırları','#478da1',true,config.context],
     ['context','Diğer çevre bilgileri','#697d65',true,config.context],
-    ['caves','Bolkar 2026 mağara noktaları','#59466e',true,config.caves,'dot']
+    ['caves',config.caveLayerLabel??'Bolkar 2026 mağara noktaları',config.caveLayerLabel?'#111':'#59466e',true,config.caves,'dot'],
+    ['camp','2025 Kamp','#248a47',true,config.camp,'dot']
   ];
   for(const [key,label,color,on,allowed,style] of toggleRows){
     state[key]=Boolean(on&&allowed);

@@ -15,7 +15,7 @@ export function profileBounds(points,margin,extent){
 }
 
 const steps=[1,2,5,10,20,25,50,100,200,500,1000];
-export function profileOverlay(viewport,datum,survey,elevation,world) {
+export function profileOverlay(viewport,datum,survey,elevation,world,signedGap=false) {
   const canvas=document.createElement('canvas');canvas.className='profile-axis';canvas.hidden=true;viewport.append(canvas);
   const ctx=canvas.getContext('2d');
   const point=new Vector3();
@@ -66,7 +66,7 @@ export function profileOverlay(viewport,datum,survey,elevation,world) {
         ctx.beginPath();ctx.moveTo(...a);ctx.lineTo(...b);ctx.setLineDash([4,3]);ctx.strokeStyle='#9b3c29';ctx.lineWidth=1.6;ctx.stroke();ctx.setLineDash([]);
         for(const [x,y] of [a,b]){ctx.beginPath();ctx.arc(x,y,3.7,0,Math.PI*2);ctx.fillStyle='#9b3c29';ctx.fill();}
         if(b[0]>=0&&b[0]<=width&&b[1]>=0&&b[1]<=height){
-          const text=`${format(Math.abs(z-p[2]),2)} m`;
+          const text=`${format(signedGap?z-p[2]:Math.abs(z-p[2]),2)} m`;
           ctx.font='600 13px Arial';
           const w=ctx.measureText(text).width+20,h=25;
           const x=Math.max(5,Math.min(width-w-5,b[0]-w/2)),y=Math.max(4,b[1]-h-9);
