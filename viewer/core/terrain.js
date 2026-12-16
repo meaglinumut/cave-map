@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {profileBounds} from './profile.js';
-import {createSection} from './section.js?v=derme-srv-8';
+import {createSection} from './section.js?v=derme-mesh-cut-9';
 import {read, mercator, unmercator} from './data.js';
 import {imageryCache, filterImagery} from './imagery.js';
 
