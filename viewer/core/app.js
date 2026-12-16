@@ -1,9 +1,9 @@
 import * as T from 'three';
 import {read, geographicFrame, adaptSurvey, loadVolume, format} from './data.js?v=3fd54c7';
 import {branchRoutes,branchControls,fitView} from './branches.js?v=3fd54c7';
-import {sectionAzimuth,volumeCenterline} from './section.js?v=derme-centerline-5';
+import {sectionAzimuth,volumeCenterline} from './section.js?v=derme-section-6';
 import {buildScene} from './scene.js?v=3fd54c7';
-import {elevationModel, createTerrain} from './terrain.js?v=derme-centerline-5';
+import {elevationModel, createTerrain} from './terrain.js?v=derme-section-6';
 import {layerControls} from './layers.js';
 import {createTrail} from './trail.js';
 import {profileOverlay} from './profile.js';
