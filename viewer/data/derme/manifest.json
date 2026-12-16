@@ -88,7 +88,7 @@
     "longitude": 31.34913333333333,
     "latitude": 37.19796944444444,
     "projection": "aeqd-wgs84",
-    "vertical": "Yüklenen Derme.tif · WGS84 · 1 yay saniyesi. 25 m yerel grid. Düşey datum bilinmiyor. Giriş ölçümü 1617 m; DEM 1604,75 m. Kotlar değiştirilmedi."
+    "vertical": "Yüklenen Derme.tif · WGS84 · 1 yay saniyesi. 25 m yerel grid. Düşey datum bilinmiyor. Giriş ölçümü 1617 m; DEM 1604,75 m. Kotlar değiştirilmedi. İlk dört istasyonda DEM ölçümün altında kalıyor; farklar işaretli gösterilir."
   },
   "terrain": {
     "extent": [
@@ -185,5 +185,6 @@
   "focusEntrance": true,
   "preserveSubtitle": true,
   "caveLayerLabel": "Çevredeki mağara ağızları",
-  "hideEmptyPlaces": true
+  "hideEmptyPlaces": true,
+  "profileSignedGap": true
 }

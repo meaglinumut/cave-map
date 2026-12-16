@@ -40,7 +40,7 @@ async function main(){
   const controls=layerControls(get,invalidate,config);
   const terrain=createTerrain({scene:viewer.scene,renderer:viewer.renderer,model:elevation,frame,config:config.terrain,imagery:config.imagery,datum,base:manifestUrl,invalidate,report});
   viewport.dataset.anisotropy=terrain.anisotropy;viewport.dataset.gpuMaxAnisotropy=terrain.maxAnisotropy;
-  const profile=profileOverlay(viewport,datum,data,elevation,viewer.world);
+  const profile=profileOverlay(viewport,datum,data,elevation,viewer.world,config.profileSignedGap);
   const profileStatus=document.createElement('div');profileStatus.id='profile-status';profileStatus.hidden=true;document.body.append(profileStatus);
   const geodata=[];
   const note=get('data-note');
@@ -181,6 +181,7 @@ async function main(){
   }
   if(config.focusEntrance&&inletLabel){
     const marker=inletLabel.marker;
+    marker.removeAttribute('aria-hidden');
     marker.setAttribute('role','button');
     marker.setAttribute('tabindex','0');
     marker.setAttribute('aria-label',config.survey.entranceLabel+' mağarasına odaklan');
