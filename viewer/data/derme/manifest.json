@@ -82,13 +82,14 @@
       }
     ],
     "minor": [],
-    "minorColor": "#7952ab"
+    "minorColor": "#7952ab",
+    "alignEntranceToDEM": true
   },
   "frame": {
     "longitude": 31.34913333333333,
     "latitude": 37.19796944444444,
     "projection": "aeqd-wgs84",
-    "vertical": "Derme.tif · WGS84 · 25 m yerel grid. Ham DEM giriş kotu 1604,75 m; ölçüm 1617 m. Görüntüleyicide DEM geneline +12,25 m görsel kot uyarlaması uygulanır. Düşey datum bilinmediğinden bu bilimsel bir datum dönüşümü değildir; ham DEM ve mağara ölçümleri değiştirilmemiştir. Profil ve örtü değerleri uyarlanmış yüzeye göredir."
+    "vertical": "Derme.tif · WGS84 · 25 m yerel grid. Ham ölçüm giriş kotu 1617 m; DEM 1604,75 m. Görüntüleyicide mağara modeli ve tüm istasyonlar girişteki DEM kotuna göre yaklaşık −12,25 m birlikte taşınır; DEM, ham ölçüm, yatay koordinatlar ve bağıl geometri değişmez. Profil ve örtü kalınlığı hizalanmış modele göredir. Düşey datum bilinmediği için bu görsel hizalamadır."
   },
   "terrain": {
     "extent": [
@@ -108,15 +109,14 @@
     "gridUrl": "terrain.i16",
     "gridNoData": -32768,
     "credit": "Derme.tif · kullanıcı tarafından sağlanan DEM",
-    "reliefMin": 484.25,
+    "reliefMin": 472,
     "reliefRange": 1814,
     "profileBuffer": 120,
     "section": {
       "resolution": 1024,
       "material": "limestone",
       "bottomMargin": 40
-    },
-    "displayElevationOffset": 12.25
+    }
   },
   "surfaceSelector": true,
   "imagery": {
@@ -124,17 +124,14 @@
     "providers": {
       "esri": {
         "url": "https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}?blankTile=false",
-        "minZoom": 8,
-        "maxZoom": 19,
+        "minZoom": 10,
+        "maxZoom": 18,
         "attribution": "Esri, Maxar, Earthstar Geographics ve GIS User Community",
         "creditUrl": "https://www.esri.com/en-us/legal/terms/data-attributions"
       }
     },
     "local": null,
-    "baseZoom": 14,
-    "maxTileZoom": 19,
-    "splitPixels": 220,
-    "mergePixels": 170
+    "baseZoom": 15
   },
   "navigation": {
     "trailMinMs": 1100,
