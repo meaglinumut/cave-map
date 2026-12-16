@@ -116,11 +116,13 @@
       "resolution": 2048,
       "material": "limestone",
       "bottomMargin": 40,
-      "clearance": 7,
-      "smoothing": 8,
+      "clearance": 1.5,
+      "smoothing": 2.5,
       "step": 1,
       "followVolumeCenterline": true,
-      "centerlineSpacing": 2
+      "centerlineSpacing": 2,
+      "localFollow": true,
+      "maxClearance": 3.5
     }
   },
   "surfaceSelector": true,
