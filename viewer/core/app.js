@@ -3,7 +3,7 @@ import {read, geographicFrame, adaptSurvey, loadVolume, format} from './data.js?
 import {branchRoutes,branchControls,fitView} from './branches.js?v=3fd54c7';
 import {sectionAzimuth} from './section.js?v=3fd54c7';
 import {buildScene} from './scene.js?v=3fd54c7';
-import {elevationModel, createTerrain} from './terrain.js?v=3fd54c7';
+import {elevationModel, createTerrain} from './terrain.js?v=derme-lod-2';
 import {layerControls} from './layers.js';
 import {createTrail} from './trail.js';
 import {profileOverlay} from './profile.js';
@@ -29,6 +29,15 @@ async function main(){
       const value=view.getInt16(i*2,true);
       return value===config.terrain.gridNoData?NaN:value;
     });
+  }
+  // Optional display-only DEM datum alignment; raw survey and DEM remain unchanged.
+  const terrainOffset=config.terrain.displayElevationOffset??0;
+  if(terrainOffset){
+    if(data.grid)for(let i=0;i<data.grid.length;i++)if(Number.isFinite(data.grid[i]))data.grid[i]+=terrainOffset;
+    for(const s of data.stations){
+      if(Number.isFinite(s.surface))s.surface+=terrainOffset;
+      if(Number.isFinite(s.gap))s.gap+=terrainOffset;
+    }
   }
   const mainRoute=data.parts?branchRoutes(data,config.survey):null,nav=config.navigation??{};
   let part=null,markBranch;
