@@ -134,7 +134,7 @@ export function sectionFrame(path,options={}){
   const cutUV=options.localFollow?localCut(uv,options):options.clearance>0?clearanceEnvelope(uv,options.clearance,options.smoothing??8,options.step??1):uv;
   const left=Math.min(...u,...cutUV.map(p=>p[0]))-10,right=Math.max(...u,...cutUV.map(p=>p[0]))+10;
   const back=Math.min(...v,...cutUV.map(p=>p[1]))-10,front=Math.max(...v,...cutUV.map(p=>p[1]))+10;
-  const cutPath=options.localFollow||options.clearance>0?cutUV.map(([u,v])=>[x+u*c+v*s,y-u*s+v*c]):path;
+  const cutPath=options.localFollow||options.clearance>0?cutUV.map(([u,v])=>[x+u*c+v*s,y-u*s+v*c]):(options.centerPath??path);
   const matrix=new T.Matrix3().set(
     c/(right-left),-s/(right-left),(-c*x+s*y-left)/(right-left),
     s/(front-back),c/(front-back),(-s*x-c*y-back)/(front-back),
