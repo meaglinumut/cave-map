@@ -1,0 +1,3514 @@
+{
+  "version": 1,
+  "source_files": [
+    "DRM2020(1).SRV",
+    "DRM2025(1).SRV",
+    "DRMCONF(1).SRV"
+  ],
+  "frame": {
+    "longitude": 31.34913333333333,
+    "latitude": 37.19796944444444,
+    "elevation_m": 1617,
+    "horizontal_crs": "EPSG:4326",
+    "vertical_datum": "unspecified"
+  },
+  "projection": "WGS84 azimuthal equidistant",
+  "axes": [
+    "east",
+    "north",
+    "absolute_elevation"
+  ],
+  "declination_east_deg": {
+    "2020": 5.37,
+    "2025": 5.52
+  },
+  "method": "DVA metres; LRUD=TB; horizontal bisector, center=(R-L)/2 to right and (U-D)/2 upwards. Original absolute heights; viewer applies same DEM alignment as mesh. No setback or additional smoothing.",
+  "origin_note": "DRMCONF d2:0 longitude E31.34912131.34936 malformed; existing published AEQD origin retained, not guessed.",
+  "issues": [
+    "y:0: two LRUD sets retained and averaged",
+    "y:7: negative L preserved as signed reading; requires field verification",
+    "y:4a6b3: missing LRUD"
+  ],
+  "excluded": [
+    {
+      "from": "y:50",
+      "to": "y:50w",
+      "station": [
+        56.840506,
+        83.150341,
+        1491.118895
+      ],
+      "reason": "not a passage edge in existing volume; no LRUD in supplied SRV"
+    },
+    {
+      "from": "y:50",
+      "to": "y:50b",
+      "station": [
+        53.144437,
+        81.642307,
+        1495.283432
+      ],
+      "reason": "not a passage edge in existing volume; no LRUD in supplied SRV"
+    },
+    {
+      "from": "y:4a9",
+      "to": "y:4a10",
+      "station": [
+        4.790363,
+        16.484661,
+        1594.833272
+      ],
+      "reason": "not a passage edge in existing volume; no LRUD in supplied SRV"
+    }
+  ],
+  "station_coordinate_max_error_m": 0.00007403979767196255,
+  "edges": [
+    [
+      "d2:0",
+      "d2:1"
+    ],
+    [
+      "d2:1",
+      "d2:2"
+    ],
+    [
+      "d2:2",
+      "d2:3"
+    ],
+    [
+      "d2:3",
+      "d2:4"
+    ],
+    [
+      "d2:4",
+      "d2:5"
+    ],
+    [
+      "d2:5",
+      "d2:6"
+    ],
+    [
+      "d2:6",
+      "d2:7"
+    ],
+    [
+      "d2:7",
+      "d2:8"
+    ],
+    [
+      "d2:8",
+      "d2:9"
+    ],
+    [
+      "d2:9",
+      "d2:10"
+    ],
+    [
+      "d2:10",
+      "d2:11"
+    ],
+    [
+      "d2:11",
+      "d2:12"
+    ],
+    [
+      "d2:12",
+      "d2:13"
+    ],
+    [
+      "d2:13",
+      "y:0"
+    ],
+    [
+      "y:0",
+      "y:1"
+    ],
+    [
+      "y:1",
+      "y:2"
+    ],
+    [
+      "y:2",
+      "y:3"
+    ],
+    [
+      "y:3",
+      "y:4"
+    ],
+    [
+      "y:4",
+      "y:5"
+    ],
+    [
+      "y:5",
+      "y:6"
+    ],
+    [
+      "y:6",
+      "y:7"
+    ],
+    [
+      "y:7",
+      "y:8"
+    ],
+    [
+      "y:8",
+      "y:9"
+    ],
+    [
+      "y:9",
+      "y:10"
+    ],
+    [
+      "y:10",
+      "y:11"
+    ],
+    [
+      "y:11",
+      "y:12"
+    ],
+    [
+      "y:12",
+      "y:13"
+    ],
+    [
+      "y:13",
+      "y:14"
+    ],
+    [
+      "y:14",
+      "y:15"
+    ],
+    [
+      "y:15",
+      "y:16"
+    ],
+    [
+      "y:16",
+      "y:17"
+    ],
+    [
+      "y:17",
+      "y:18"
+    ],
+    [
+      "y:18",
+      "y:19"
+    ],
+    [
+      "y:19",
+      "y:20"
+    ],
+    [
+      "y:20",
+      "y:21"
+    ],
+    [
+      "y:21",
+      "y:22"
+    ],
+    [
+      "y:22",
+      "y:23"
+    ],
+    [
+      "y:23",
+      "y:24"
+    ],
+    [
+      "y:24",
+      "y:25"
+    ],
+    [
+      "y:25",
+      "y:26"
+    ],
+    [
+      "y:26",
+      "y:27"
+    ],
+    [
+      "y:27",
+      "y:28"
+    ],
+    [
+      "y:28",
+      "y:29"
+    ],
+    [
+      "y:29",
+      "y:30"
+    ],
+    [
+      "y:30",
+      "y:31"
+    ],
+    [
+      "y:31",
+      "y:32"
+    ],
+    [
+      "y:32",
+      "y:33"
+    ],
+    [
+      "y:33",
+      "y:34"
+    ],
+    [
+      "y:34",
+      "y:35"
+    ],
+    [
+      "y:35",
+      "y:36"
+    ],
+    [
+      "y:36",
+      "y:37"
+    ],
+    [
+      "y:37",
+      "y:38"
+    ],
+    [
+      "y:38",
+      "y:39"
+    ],
+    [
+      "y:39",
+      "y:40"
+    ],
+    [
+      "y:40",
+      "y:41"
+    ],
+    [
+      "y:41",
+      "y:42"
+    ],
+    [
+      "y:42",
+      "y:43"
+    ],
+    [
+      "y:43",
+      "y:44"
+    ],
+    [
+      "y:44",
+      "y:45"
+    ],
+    [
+      "y:45",
+      "y:46"
+    ],
+    [
+      "y:46",
+      "y:47"
+    ],
+    [
+      "y:47",
+      "y:48"
+    ],
+    [
+      "y:48",
+      "y:49"
+    ],
+    [
+      "y:49",
+      "y:50"
+    ],
+    [
+      "y:4",
+      "y:4a"
+    ],
+    [
+      "y:4a",
+      "y:4a1"
+    ],
+    [
+      "y:4a1",
+      "y:4a2"
+    ],
+    [
+      "y:4a2",
+      "y:4a3"
+    ],
+    [
+      "y:4a3",
+      "y:4a4"
+    ],
+    [
+      "y:4a4",
+      "y:4a5"
+    ],
+    [
+      "y:4a5",
+      "y:4a6"
+    ],
+    [
+      "y:4a6",
+      "y:4a7"
+    ],
+    [
+      "y:4a7",
+      "y:4a8"
+    ],
+    [
+      "y:4a8",
+      "y:4a9"
+    ],
+    [
+      "y:4a6",
+      "y:4a6a1"
+    ],
+    [
+      "y:4a6",
+      "y:4a6b1"
+    ],
+    [
+      "y:4a6b1",
+      "y:4a6b2"
+    ],
+    [
+      "y:4a6b2",
+      "y:4a6b3"
+    ],
+    [
+      "y:49",
+      "y:49a"
+    ]
+  ],
+  "centers": {
+    "d2:0": {
+      "station": [
+        0,
+        0,
+        1617
+      ],
+      "center": [
+        0.295338,
+        0.291548,
+        1617.95
+      ],
+      "lrud": [
+        {
+          "year": 2020,
+          "lr": [
+            2.27,
+            3.1,
+            2.5,
+            0.6
+          ],
+          "standalone": true
+        }
+      ],
+      "method": "TB incoming/outgoing horizontal bisector"
+    },
+    "d2:1": {
+      "station": [
+        -5.787501,
+        5.862736,
+        1615.988484
+      ],
+      "center": [
+        -5.961157,
+        5.618106,
+        1615.388484
+      ],
+      "lrud": [
+        {
+          "year": 2020,
+          "lr": [
+            0.6,
+            0,
+            0.3,
+            1.5
+          ],
+          "standalone": false
+        }
+      ],
+      "method": "TB incoming/outgoing horizontal bisector"
+    },
+    "d2:2": {
+      "station": [
+        -11.368254,
+        8.509092,
+        1615.448119
+      ],
+      "center": [
+        -11.215178,
+        8.673994,
+        1616.048119
+      ],
+      "lrud": [
+        {
+          "year": 2020,
+          "lr": [
+            1.67,
+            2.12,
+            1.3,
+            0.1
+          ],
+          "standalone": false
+        }
+      ],
+      "method": "TB incoming/outgoing horizontal bisector"
+    },
+    "d2:3": {
+      "station": [
+        -18.960251,
+        21.857146,
+        1611.90289
+      ],
+      "center": [
+        -18.969514,
+        21.853379,
+        1608.63789
+      ],
+      "lrud": [
+        {
+          "year": 2020,
+          "lr": [
+            0.81,
+            0.79,
+            1.47,
+            8
+          ],
+          "standalone": false
+        }
+      ],
+      "method": "TB incoming/outgoing horizontal bisector"
+    },
+    "d2:4": {
+      "station": [
+        -20.181194,
+        26.534378,
+        1607.234786
+      ],
+      "center": [
+        -20.841052,
+        26.451837,
+        1610.909786
+      ],
+      "lrud": [
+        {
+          "year": 2020,
+          "lr": [
+            2.42,
+            1.09,
+            9,
+            1.65
+          ],
+          "standalone": false
+        }
+      ],
+      "method": "TB incoming/outgoing horizontal bisector"
+    },
+    "d2:5": {
+      "station": [
+        -20.124182,
+        35.362756,
+        1604.86918
+      ],
+      "center": [
+        -19.51954,
+        34.801478,
+        1604.86418
+      ],
+      "lrud": [
+        {
+          "year": 2020,
+          "lr": [
+            0.99,
+            2.64,
+            1.16,
+            1.17
+          ],
+          "standalone": false
+        }
+      ],
+      "method": "TB incoming/outgoing horizontal bisector"
+    },
+    "d2:6": {
+      "station": [
+        -16.314791,
+        35.67126,
+        1602.291301
+      ],
+      "center": [
+        -16.703227,
+        36.031838,
+        1602.406301
+      ],
+      "lrud": [
+        {
+          "year": 2020,
+          "lr": [
+            2.98,
+            1.92,
+            2.33,
+            2.1
+          ],
+          "standalone": false
+        }
+      ],
+      "method": "TB incoming/outgoing horizontal bisector"
+    },
+    "d2:7": {
+      "station": [
+        -16.27936,
+        41.157748,
+        1601.90764
+      ],
+      "center": [
+        -17.031778,
+        42.626205,
+        1601.90764
+      ],
+      "lrud": [
+        {
+          "year": 2020,
+          "lr": [
+            4,
+            0.7,
+            2,
+            2
+          ],
+          "standalone": false
+        }
+      ],
+      "method": "TB incoming/outgoing horizontal bisector"
+    },
+    "d2:8": {
+      "station": [
+        -12.612991,
+        38.555083,
+        1602.459708
+      ],
+      "center": [
+        -12.749016,
+        38.232597,
+        1602.404708
+      ],
+      "lrud": [
+        {
+          "year": 2020,
+          "lr": [
+            0.18,
+            0.88,
+            1.19,
+            1.3
+          ],
+          "standalone": false
+        }
+      ],
+      "method": "TB incoming/outgoing horizontal bisector"
+    },
+    "d2:9": {
+      "station": [
+        -5.442071,
+        37.242854,
+        1602.841761
+      ],
+      "center": [
+        -5.511697,
+        37.307486,
+        1603.171761
+      ],
+      "lrud": [
+        {
+          "year": 2020,
+          "lr": [
+            1.48,
+            1.29,
+            1.66,
+            1
+          ],
+          "standalone": false
+        }
+      ],
+      "method": "TB incoming/outgoing horizontal bisector"
+    },
+    "d2:10": {
+      "station": [
+        -5.995478,
+        39.362864,
+        1603.307483
+      ],
+      "center": [
+        -4.84891,
+        39.619783,
+        1599.322483
+      ],
+      "lrud": [
+        {
+          "year": 2020,
+          "lr": [
+            0.97,
+            3.32,
+            1.03,
+            9
+          ],
+          "standalone": false
+        }
+      ],
+      "method": "TB incoming/outgoing horizontal bisector"
+    },
+    "d2:11": {
+      "station": [
+        -6.492643,
+        42.011767,
+        1603.024211
+      ],
+      "center": [
+        -6.82149,
+        41.878035,
+        1601.314211
+      ],
+      "lrud": [
+        {
+          "year": 2020,
+          "lr": [
+            1.3,
+            0.59,
+            0.91,
+            4.33
+          ],
+          "standalone": false
+        }
+      ],
+      "method": "TB incoming/outgoing horizontal bisector"
+    },
+    "d2:12": {
+      "station": [
+        -7.931537,
+        44.175019,
+        1599.698805
+      ],
+      "center": [
+        -7.928567,
+        44.63501,
+        1600.178805
+      ],
+      "lrud": [
+        {
+          "year": 2020,
+          "lr": [
+            1.85,
+            2.77,
+            3.11,
+            2.15
+          ],
+          "standalone": false
+        }
+      ],
+      "method": "TB incoming/outgoing horizontal bisector"
+    },
+    "d2:13": {
+      "station": [
+        -11.772148,
+        38.559644,
+        1598.742686
+      ],
+      "center": [
+        -11.811808,
+        38.770954,
+        1598.382686
+      ],
+      "lrud": [
+        {
+          "year": 2020,
+          "lr": [
+            0.28,
+            0.71,
+            1.14,
+            1.86
+          ],
+          "standalone": false
+        }
+      ],
+      "method": "TB incoming/outgoing horizontal bisector"
+    },
+    "y:0": {
+      "station": [
+        -13.987238,
+        40.074644,
+        1598.365527
+      ],
+      "center": [
+        -14.225742,
+        40.083074,
+        1598.120527
+      ],
+      "lrud": [
+        {
+          "year": 2020,
+          "lr": [
+            0.39,
+            0.4,
+            1.02,
+            1
+          ],
+          "standalone": false
+        },
+        {
+          "year": 2025,
+          "lr": [
+            0.96,
+            0,
+            0.36,
+            1.36
+          ],
+          "standalone": true
+        }
+      ],
+      "method": "mean of two separately oriented LRUD centres at 2020/2025 join"
+    },
+    "y:1": {
+      "station": [
+        -13.914014,
+        42.834166,
+        1593.173795
+      ],
+      "center": [
+        -14.073397,
+        42.73074,
+        1592.013795
+      ],
+      "lrud": [
+        {
+          "year": 2025,
+          "lr": [
+            2.19,
+            1.81,
+            5.85,
+            8.17
+          ],
+          "standalone": false
+        }
+      ],
+      "method": "TB incoming/outgoing horizontal bisector"
+    },
+    "y:2": {
+      "station": [
+        -17.353036,
+        44.260062,
+        1586.172021
+      ],
+      "center": [
+        -16.529592,
+        44.20941,
+        1584.742021
+      ],
+      "lrud": [
+        {
+          "year": 2025,
+          "lr": [
+            0.29,
+            1.94,
+            2.7,
+            5.56
+          ],
+          "standalone": false
+        }
+      ],
+      "method": "TB incoming/outgoing horizontal bisector"
+    },
+    "y:3": {
+      "station": [
+        -14.077868,
+        45.167115,
+        1581.822201
+      ],
+      "center": [
+        -14.092446,
+        45.09865,
+        1582.287201
+      ],
+      "lrud": [
+        {
+          "year": 2025,
+          "lr": [
+            1.06,
+            1.2,
+            1.7,
+            0.77
+          ],
+          "standalone": false
+        }
+      ],
+      "method": "TB incoming/outgoing horizontal bisector"
+    },
+    "y:4": {
+      "station": [
+        -11.038542,
+        42.659906,
+        1581.822201
+      ],
+      "center": [
+        -11.498725,
+        42.267151,
+        1581.682201
+      ],
+      "lrud": [
+        {
+          "year": 2025,
+          "lr": [
+            0,
+            1.21,
+            0.9,
+            1.18
+          ],
+          "standalone": false
+        }
+      ],
+      "method": "TB incoming/outgoing horizontal bisector; primary continuation at junction"
+    },
+    "y:5": {
+      "station": [
+        -9.499664,
+        40.045323,
+        1579.451905
+      ],
+      "center": [
+        -8.136511,
+        40.595519,
+        1571.266905
+      ],
+      "lrud": [
+        {
+          "year": 2025,
+          "lr": [
+            2.94,
+            0,
+            3.71,
+            20.08
+          ],
+          "standalone": false
+        }
+      ],
+      "method": "TB incoming/outgoing horizontal bisector"
+    },
+    "y:6": {
+      "station": [
+        -8.782151,
+        37.052063,
+        1573.41088
+      ],
+      "center": [
+        -7.573606,
+        37.897667,
+        1575.59088
+      ],
+      "lrud": [
+        {
+          "year": 2025,
+          "lr": [
+            2.95,
+            0,
+            6.29,
+            1.93
+          ],
+          "standalone": false
+        }
+      ],
+      "method": "TB incoming/outgoing horizontal bisector"
+    },
+    "y:7": {
+      "station": [
+        -7.289655,
+        36.063453,
+        1566.230692
+      ],
+      "center": [
+        -8.837207,
+        34.788656,
+        1567.555692
+      ],
+      "lrud": [
+        {
+          "year": 2025,
+          "lr": [
+            -4.01,
+            0,
+            14.71,
+            12.06
+          ],
+          "standalone": false
+        }
+      ],
+      "method": "TB incoming/outgoing horizontal bisector"
+    },
+    "y:8": {
+      "station": [
+        -6.317714,
+        33.71466,
+        1555.22031
+      ],
+      "center": [
+        -5.898514,
+        37.118948,
+        1560.52031
+      ],
+      "lrud": [
+        {
+          "year": 2025,
+          "lr": [
+            6.86,
+            0,
+            11.91,
+            1.31
+          ],
+          "standalone": false
+        }
+      ],
+      "method": "TB incoming/outgoing horizontal bisector"
+    },
+    "y:9": {
+      "station": [
+        -1.989978,
+        39.558992,
+        1554.711786
+      ],
+      "center": [
+        -2.584296,
+        39.696419,
+        1555.276786
+      ],
+      "lrud": [
+        {
+          "year": 2025,
+          "lr": [
+            1.94,
+            0.72,
+            2.1,
+            0.97
+          ],
+          "standalone": false
+        }
+      ],
+      "method": "TB incoming/outgoing horizontal bisector"
+    },
+    "y:10": {
+      "station": [
+        -3.34425,
+        46.880252,
+        1554.451784
+      ],
+      "center": [
+        -3.037854,
+        46.988632,
+        1553.246784
+      ],
+      "lrud": [
+        {
+          "year": 2025,
+          "lr": [
+            0.61,
+            1.26,
+            1.4,
+            3.81
+          ],
+          "standalone": false
+        }
+      ],
+      "method": "TB incoming/outgoing horizontal bisector"
+    },
+    "y:11": {
+      "station": [
+        -5.9066,
+        51.603443,
+        1552.705838
+      ],
+      "center": [
+        -5.641543,
+        51.654869,
+        1553.275838
+      ],
+      "lrud": [
+        {
+          "year": 2025,
+          "lr": [
+            0.21,
+            0.75,
+            3.86,
+            2.72
+          ],
+          "standalone": false
+        }
+      ],
+      "method": "TB incoming/outgoing horizontal bisector"
+    },
+    "y:12": {
+      "station": [
+        -4.811984,
+        61.181034,
+        1550.122824
+      ],
+      "center": [
+        -4.497579,
+        61.161694,
+        1550.712824
+      ],
+      "lrud": [
+        {
+          "year": 2025,
+          "lr": [
+            0.59,
+            1.22,
+            2.02,
+            0.84
+          ],
+          "standalone": false
+        }
+      ],
+      "method": "TB incoming/outgoing horizontal bisector"
+    },
+    "y:13": {
+      "station": [
+        -4.74665,
+        68.379641,
+        1549.997167
+      ],
+      "center": [
+        -4.811587,
+        68.382499,
+        1550.717167
+      ],
+      "lrud": [
+        {
+          "year": 2025,
+          "lr": [
+            0.71,
+            0.58,
+            2.61,
+            1.17
+          ],
+          "standalone": false
+        }
+      ],
+      "method": "TB incoming/outgoing horizontal bisector"
+    },
+    "y:14": {
+      "station": [
+        -4.460099,
+        72.004443,
+        1550.315285
+      ],
+      "center": [
+        -4.430117,
+        72.003386,
+        1548.175285
+      ],
+      "lrud": [
+        {
+          "year": 2025,
+          "lr": [
+            0.42,
+            0.48,
+            2.01,
+            6.29
+          ],
+          "standalone": false
+        }
+      ],
+      "method": "TB incoming/outgoing horizontal bisector"
+    },
+    "y:15": {
+      "station": [
+        -4.478482,
+        74.19867,
+        1539.026573
+      ],
+      "center": [
+        -3.168204,
+        74.598762,
+        1543.106573
+      ],
+      "lrud": [
+        {
+          "year": 2025,
+          "lr": [
+            1.01,
+            3.75,
+            10.25,
+            2.09
+          ],
+          "standalone": false
+        }
+      ],
+      "method": "TB incoming/outgoing horizontal bisector"
+    },
+    "y:16": {
+      "station": [
+        -6.370339,
+        77.059123,
+        1538.966711
+      ],
+      "center": [
+        -6.111724,
+        77.279845,
+        1541.561711
+      ],
+      "lrud": [
+        {
+          "year": 2025,
+          "lr": [
+            0,
+            0.68,
+            7.06,
+            1.87
+          ],
+          "standalone": false
+        }
+      ],
+      "method": "TB incoming/outgoing horizontal bisector"
+    },
+    "y:17": {
+      "station": [
+        -8.578433,
+        79.083887,
+        1538.809703
+      ],
+      "center": [
+        -8.461273,
+        79.26416,
+        1539.104703
+      ],
+      "lrud": [
+        {
+          "year": 2025,
+          "lr": [
+            0,
+            0.43,
+            2.28,
+            1.69
+          ],
+          "standalone": false
+        }
+      ],
+      "method": "TB incoming/outgoing horizontal bisector"
+    },
+    "y:18": {
+      "station": [
+        -10.883445,
+        80.087091,
+        1538.98549
+      ],
+      "center": [
+        -10.389128,
+        80.58976,
+        1533.60549
+      ],
+      "lrud": [
+        {
+          "year": 2025,
+          "lr": [
+            0,
+            1.41,
+            1.51,
+            12.27
+          ],
+          "standalone": false
+        }
+      ],
+      "method": "TB incoming/outgoing horizontal bisector"
+    },
+    "y:19": {
+      "station": [
+        -12.747106,
+        84.180309,
+        1527.269055
+      ],
+      "center": [
+        -12.407286,
+        83.834264,
+        1529.844055
+      ],
+      "lrud": [
+        {
+          "year": 2025,
+          "lr": [
+            3.5,
+            4.47,
+            6.35,
+            1.2
+          ],
+          "standalone": false
+        }
+      ],
+      "method": "TB incoming/outgoing horizontal bisector"
+    },
+    "y:20": {
+      "station": [
+        -8.677125,
+        82.237283,
+        1527.269055
+      ],
+      "center": [
+        -9.268364,
+        81.54552,
+        1531.654055
+      ],
+      "lrud": [
+        {
+          "year": 2025,
+          "lr": [
+            0,
+            1.82,
+            10.12,
+            1.35
+          ],
+          "standalone": false
+        }
+      ],
+      "method": "TB incoming/outgoing horizontal bisector"
+    },
+    "y:21": {
+      "station": [
+        -2.810902,
+        73.69549,
+        1525.996739
+      ],
+      "center": [
+        -3.088134,
+        75.554936,
+        1526.306739
+      ],
+      "lrud": [
+        {
+          "year": 2025,
+          "lr": [
+            3.76,
+            0,
+            1.62,
+            1
+          ],
+          "standalone": false
+        }
+      ],
+      "method": "TB incoming/outgoing horizontal bisector"
+    },
+    "y:22": {
+      "station": [
+        -1.889723,
+        76.613542,
+        1525.996739
+      ],
+      "center": [
+        -1.557128,
+        76.684116,
+        1526.236739
+      ],
+      "lrud": [
+        {
+          "year": 2025,
+          "lr": [
+            0.93,
+            1.61,
+            1.52,
+            1.04
+          ],
+          "standalone": false
+        }
+      ],
+      "method": "TB incoming/outgoing horizontal bisector"
+    },
+    "y:23": {
+      "station": [
+        -4.174512,
+        79.197844,
+        1526.05695
+      ],
+      "center": [
+        -4.587255,
+        79.576318,
+        1525.96695
+      ],
+      "lrud": [
+        {
+          "year": 2025,
+          "lr": [
+            1.12,
+            0,
+            1.19,
+            1.37
+          ],
+          "standalone": false
+        }
+      ],
+      "method": "TB incoming/outgoing horizontal bisector"
+    },
+    "y:24": {
+      "station": [
+        -1.645933,
+        77.325428,
+        1525.670624
+      ],
+      "center": [
+        -1.912801,
+        77.007612,
+        1526.075624
+      ],
+      "lrud": [
+        {
+          "year": 2025,
+          "lr": [
+            0,
+            0.83,
+            2.17,
+            1.36
+          ],
+          "standalone": false
+        }
+      ],
+      "method": "TB incoming/outgoing horizontal bisector"
+    },
+    "y:25": {
+      "station": [
+        2.827462,
+        73.077365,
+        1525.778306
+      ],
+      "center": [
+        3.432249,
+        73.68173,
+        1524.993306
+      ],
+      "lrud": [
+        {
+          "year": 2025,
+          "lr": [
+            1.71,
+            0,
+            1.18,
+            2.75
+          ],
+          "standalone": false
+        }
+      ],
+      "method": "TB incoming/outgoing horizontal bisector"
+    },
+    "y:26": {
+      "station": [
+        4.553835,
+        71.256875,
+        1525.058892
+      ],
+      "center": [
+        4.419935,
+        71.088661,
+        1524.703892
+      ],
+      "lrud": [
+        {
+          "year": 2025,
+          "lr": [
+            0.83,
+            1.26,
+            1.37,
+            2.08
+          ],
+          "standalone": false
+        }
+      ],
+      "method": "TB incoming/outgoing horizontal bisector"
+    },
+    "y:27": {
+      "station": [
+        10.994501,
+        67.460004,
+        1524.008135
+      ],
+      "center": [
+        11.066805,
+        67.536143,
+        1524.713135
+      ],
+      "lrud": [
+        {
+          "year": 2025,
+          "lr": [
+            1.63,
+            1.42,
+            2.33,
+            0.92
+          ],
+          "standalone": false
+        }
+      ],
+      "method": "TB incoming/outgoing horizontal bisector"
+    },
+    "y:28": {
+      "station": [
+        13.422661,
+        63.788671,
+        1523.072533
+      ],
+      "center": [
+        13.448108,
+        63.80456,
+        1523.242533
+      ],
+      "lrud": [
+        {
+          "year": 2025,
+          "lr": [
+            1.09,
+            1.03,
+            0.76,
+            0.42
+          ],
+          "standalone": false
+        }
+      ],
+      "method": "TB incoming/outgoing horizontal bisector"
+    },
+    "y:29": {
+      "station": [
+        18.208066,
+        55.658176,
+        1523.401984
+      ],
+      "center": [
+        18.322716,
+        55.707979,
+        1523.136984
+      ],
+      "lrud": [
+        {
+          "year": 2025,
+          "lr": [
+            1.1,
+            0.85,
+            0.82,
+            1.35
+          ],
+          "standalone": false
+        }
+      ],
+      "method": "TB incoming/outgoing horizontal bisector"
+    },
+    "y:30": {
+      "station": [
+        19.638422,
+        50.823178,
+        1522.782888
+      ],
+      "center": [
+        20.238728,
+        50.978204,
+        1522.497888
+      ],
+      "lrud": [
+        {
+          "year": 2025,
+          "lr": [
+            1.24,
+            0,
+            1.03,
+            1.6
+          ],
+          "standalone": false
+        }
+      ],
+      "method": "TB incoming/outgoing horizontal bisector"
+    },
+    "y:31": {
+      "station": [
+        20.541715,
+        46.741945,
+        1522.782888
+      ],
+      "center": [
+        20.90883,
+        46.912978,
+        1522.017888
+      ],
+      "lrud": [
+        {
+          "year": 2025,
+          "lr": [
+            0.81,
+            0,
+            1.28,
+            2.81
+          ],
+          "standalone": false
+        }
+      ],
+      "method": "TB incoming/outgoing horizontal bisector"
+    },
+    "y:32": {
+      "station": [
+        23.938915,
+        42.311427,
+        1521.286913
+      ],
+      "center": [
+        23.654086,
+        42.30158,
+        1522.171913
+      ],
+      "lrud": [
+        {
+          "year": 2025,
+          "lr": [
+            0.37,
+            0.94,
+            2.89,
+            1.12
+          ],
+          "standalone": false
+        }
+      ],
+      "method": "TB incoming/outgoing horizontal bisector"
+    },
+    "y:33": {
+      "station": [
+        22.552192,
+        40.217905,
+        1521.595243
+      ],
+      "center": [
+        22.93968,
+        40.366493,
+        1522.325243
+      ],
+      "lrud": [
+        {
+          "year": 2025,
+          "lr": [
+            1.21,
+            0.38,
+            2.7,
+            1.24
+          ],
+          "standalone": false
+        }
+      ],
+      "method": "TB incoming/outgoing horizontal bisector"
+    },
+    "y:34": {
+      "station": [
+        24.778392,
+        39.641342,
+        1521.635383
+      ],
+      "center": [
+        24.76008,
+        40.171025,
+        1521.140383
+      ],
+      "lrud": [
+        {
+          "year": 2025,
+          "lr": [
+            1.06,
+            0,
+            0.57,
+            1.56
+          ],
+          "standalone": false
+        }
+      ],
+      "method": "TB incoming/outgoing horizontal bisector"
+    },
+    "y:35": {
+      "station": [
+        29.506435,
+        41.221488,
+        1516.650281
+      ],
+      "center": [
+        29.446638,
+        40.088064,
+        1513.905281
+      ],
+      "lrud": [
+        {
+          "year": 2025,
+          "lr": [
+            1.37,
+            3.64,
+            0.67,
+            6.16
+          ],
+          "standalone": false
+        }
+      ],
+      "method": "TB incoming/outgoing horizontal bisector"
+    },
+    "y:36": {
+      "station": [
+        33.338701,
+        39.473408,
+        1513.239364
+      ],
+      "center": [
+        33.349403,
+        39.483918,
+        1512.739364
+      ],
+      "lrud": [
+        {
+          "year": 2025,
+          "lr": [
+            1.2,
+            1.17,
+            1,
+            2
+          ],
+          "standalone": false
+        }
+      ],
+      "method": "TB incoming/outgoing horizontal bisector"
+    },
+    "y:37": {
+      "station": [
+        36.195637,
+        32.896628,
+        1512.485714
+      ],
+      "center": [
+        36.742233,
+        33.547575,
+        1512.615714
+      ],
+      "lrud": [
+        {
+          "year": 2025,
+          "lr": [
+            1.7,
+            0,
+            1,
+            0.74
+          ],
+          "standalone": false
+        }
+      ],
+      "method": "TB incoming/outgoing horizontal bisector"
+    },
+    "y:38": {
+      "station": [
+        39.698736,
+        32.054315,
+        1512.043328
+      ],
+      "center": [
+        39.676056,
+        31.199616,
+        1512.083328
+      ],
+      "lrud": [
+        {
+          "year": 2025,
+          "lr": [
+            0,
+            1.71,
+            2.95,
+            2.87
+          ],
+          "standalone": false
+        }
+      ],
+      "method": "TB incoming/outgoing horizontal bisector"
+    },
+    "y:39": {
+      "station": [
+        42.817898,
+        32.631291,
+        1510.564164
+      ],
+      "center": [
+        41.965132,
+        33.21782,
+        1511.294164
+      ],
+      "lrud": [
+        {
+          "year": 2025,
+          "lr": [
+            2.07,
+            0,
+            3.33,
+            1.87
+          ],
+          "standalone": false
+        }
+      ],
+      "method": "TB incoming/outgoing horizontal bisector"
+    },
+    "y:40": {
+      "station": [
+        41.989734,
+        37.108383,
+        1508.244273
+      ],
+      "center": [
+        42.846464,
+        36.95701,
+        1508.534273
+      ],
+      "lrud": [
+        {
+          "year": 2025,
+          "lr": [
+            0,
+            1.74,
+            1.72,
+            1.14
+          ],
+          "standalone": false
+        }
+      ],
+      "method": "TB incoming/outgoing horizontal bisector"
+    },
+    "y:41": {
+      "station": [
+        44.571785,
+        41.488338,
+        1505.873384
+      ],
+      "center": [
+        43.701785,
+        41.488642,
+        1505.923384
+      ],
+      "lrud": [
+        {
+          "year": 2025,
+          "lr": [
+            1.74,
+            0,
+            1.3,
+            1.2
+          ],
+          "standalone": false
+        }
+      ],
+      "method": "TB incoming/outgoing horizontal bisector"
+    },
+    "y:42": {
+      "station": [
+        39.674855,
+        49.808315,
+        1506.210513
+      ],
+      "center": [
+        41.106394,
+        49.907916,
+        1507.060513
+      ],
+      "lrud": [
+        {
+          "year": 2025,
+          "lr": [
+            0,
+            2.87,
+            2.9,
+            1.2
+          ],
+          "standalone": false
+        }
+      ],
+      "method": "TB incoming/outgoing horizontal bisector"
+    },
+    "y:43": {
+      "station": [
+        42.141327,
+        55.757031,
+        1501.531743
+      ],
+      "center": [
+        43.020093,
+        54.745413,
+        1501.731743
+      ],
+      "lrud": [
+        {
+          "year": 2025,
+          "lr": [
+            0,
+            2.68,
+            1.73,
+            1.33
+          ],
+          "standalone": false
+        }
+      ],
+      "method": "TB incoming/outgoing horizontal bisector"
+    },
+    "y:44": {
+      "station": [
+        45.985711,
+        56.749825,
+        1500.902876
+      ],
+      "center": [
+        44.361989,
+        57.140245,
+        1501.282876
+      ],
+      "lrud": [
+        {
+          "year": 2025,
+          "lr": [
+            3.34,
+            0,
+            1.81,
+            1.05
+          ],
+          "standalone": false
+        }
+      ],
+      "method": "TB incoming/outgoing horizontal bisector"
+    },
+    "y:45": {
+      "station": [
+        43.175586,
+        59.237762,
+        1500.308425
+      ],
+      "center": [
+        43.816379,
+        59.433427,
+        1499.958425
+      ],
+      "lrud": [
+        {
+          "year": 2025,
+          "lr": [
+            0,
+            1.34,
+            0.5,
+            1.2
+          ],
+          "standalone": false
+        }
+      ],
+      "method": "TB incoming/outgoing horizontal bisector"
+    },
+    "y:46": {
+      "station": [
+        45.665145,
+        68.850326,
+        1497.647766
+      ],
+      "center": [
+        46.413552,
+        68.718092,
+        1498.102766
+      ],
+      "lrud": [
+        {
+          "year": 2025,
+          "lr": [
+            3.63,
+            5.15,
+            3.12,
+            2.21
+          ],
+          "standalone": false
+        }
+      ],
+      "method": "TB incoming/outgoing horizontal bisector"
+    },
+    "y:47": {
+      "station": [
+        46.517542,
+        77.670535,
+        1494.422516
+      ],
+      "center": [
+        46.547537,
+        77.671048,
+        1494.942516
+      ],
+      "lrud": [
+        {
+          "year": 2025,
+          "lr": [
+            2.11,
+            2.17,
+            1.04,
+            0
+          ],
+          "standalone": false
+        }
+      ],
+      "method": "TB incoming/outgoing horizontal bisector"
+    },
+    "y:48": {
+      "station": [
+        45.633559,
+        84.403209,
+        1492.603018
+      ],
+      "center": [
+        46.214345,
+        83.768948,
+        1492.453018
+      ],
+      "lrud": [
+        {
+          "year": 2025,
+          "lr": [
+            0,
+            1.72,
+            0.75,
+            1.05
+          ],
+          "standalone": false
+        }
+      ],
+      "method": "TB incoming/outgoing horizontal bisector"
+    },
+    "y:49": {
+      "station": [
+        50.787839,
+        83.258645,
+        1492.141092
+      ],
+      "center": [
+        50.928618,
+        83.589977,
+        1491.986092
+      ],
+      "lrud": [
+        {
+          "year": 2025,
+          "lr": [
+            1.44,
+            0.72,
+            0.68,
+            0.99
+          ],
+          "standalone": false
+        }
+      ],
+      "method": "TB incoming/outgoing horizontal bisector; primary continuation at junction"
+    },
+    "y:50": {
+      "station": [
+        53.074694,
+        81.74386,
+        1491.755583
+      ],
+      "center": [
+        53.477821,
+        82.352456,
+        1495.360583
+      ],
+      "lrud": [
+        {
+          "year": 2025,
+          "lr": [
+            2.25,
+            0.79,
+            8,
+            0.79
+          ],
+          "standalone": false
+        }
+      ],
+      "method": "TB incoming/outgoing horizontal bisector"
+    },
+    "y:49a": {
+      "station": [
+        47.019012,
+        86.258653,
+        1492.309308
+      ],
+      "center": [
+        47.165367,
+        86.442515,
+        1492.554308
+      ],
+      "lrud": [
+        {
+          "year": 2025,
+          "lr": [
+            0.32,
+            0.79,
+            1.21,
+            0.72
+          ],
+          "standalone": false
+        }
+      ],
+      "method": "TB incoming/outgoing horizontal bisector"
+    },
+    "y:4a": {
+      "station": [
+        -10.000742,
+        42.164456,
+        1581.822201
+      ],
+      "center": [
+        -10.129297,
+        41.932727,
+        1579.332201
+      ],
+      "lrud": [
+        {
+          "year": 2025,
+          "lr": [
+            0.36,
+            0.89,
+            0.82,
+            5.8
+          ],
+          "standalone": false
+        }
+      ],
+      "method": "TB incoming/outgoing horizontal bisector"
+    },
+    "y:4a1": {
+      "station": [
+        -8.404754,
+        41.146916,
+        1580.3959
+      ],
+      "center": [
+        -8.981461,
+        40.495526,
+        1580.8209
+      ],
+      "lrud": [
+        {
+          "year": 2025,
+          "lr": [
+            0,
+            1.74,
+            2.44,
+            1.59
+          ],
+          "standalone": false
+        }
+      ],
+      "method": "TB incoming/outgoing horizontal bisector"
+    },
+    "y:4a2": {
+      "station": [
+        -5.779264,
+        37.959676,
+        1580.467978
+      ],
+      "center": [
+        -5.369947,
+        39.114269,
+        1580.897978
+      ],
+      "lrud": [
+        {
+          "year": 2025,
+          "lr": [
+            3.45,
+            1,
+            2.19,
+            1.33
+          ],
+          "standalone": false
+        }
+      ],
+      "method": "TB incoming/outgoing horizontal bisector"
+    },
+    "y:4a3": {
+      "station": [
+        0.624027,
+        39.260112,
+        1581.15473
+      ],
+      "center": [
+        0.349567,
+        39.776733,
+        1583.12973
+      ],
+      "lrud": [
+        {
+          "year": 2025,
+          "lr": [
+            1.17,
+            0,
+            4.95,
+            1
+          ],
+          "standalone": false
+        }
+      ],
+      "method": "TB incoming/outgoing horizontal bisector"
+    },
+    "y:4a4": {
+      "station": [
+        2.977325,
+        41.571077,
+        1581.795848
+      ],
+      "center": [
+        2.814381,
+        40.145358,
+        1582.090848
+      ],
+      "lrud": [
+        {
+          "year": 2025,
+          "lr": [
+            0,
+            2.87,
+            1.8,
+            1.21
+          ],
+          "standalone": false
+        }
+      ],
+      "method": "TB incoming/outgoing horizontal bisector"
+    },
+    "y:4a5": {
+      "station": [
+        5.465395,
+        37.662579,
+        1584.156599
+      ],
+      "center": [
+        5.452884,
+        37.654304,
+        1583.186599
+      ],
+      "lrud": [
+        {
+          "year": 2025,
+          "lr": [
+            0.7,
+            0.73,
+            2.05,
+            3.99
+          ],
+          "standalone": false
+        }
+      ],
+      "method": "TB incoming/outgoing horizontal bisector"
+    },
+    "y:4a6": {
+      "station": [
+        8.03464,
+        33.921508,
+        1586.569683
+      ],
+      "center": [
+        7.300661,
+        33.960231,
+        1587.184683
+      ],
+      "lrud": [
+        {
+          "year": 2025,
+          "lr": [
+            1.42,
+            2.89,
+            2.2,
+            0.97
+          ],
+          "standalone": false
+        }
+      ],
+      "method": "TB incoming/outgoing horizontal bisector; primary continuation at junction"
+    },
+    "y:4a6b1": {
+      "station": [
+        2.428216,
+        32.985326,
+        1591.339167
+      ],
+      "center": [
+        2.43014,
+        33.005233,
+        1591.954167
+      ],
+      "lrud": [
+        {
+          "year": 2025,
+          "lr": [
+            1.05,
+            1.09,
+            1.23,
+            0
+          ],
+          "standalone": false
+        }
+      ],
+      "method": "TB incoming/outgoing horizontal bisector"
+    },
+    "y:4a6a1": {
+      "station": [
+        5.968476,
+        34.495283,
+        1587.10433
+      ],
+      "center": [
+        5.935029,
+        34.374841,
+        1587.06433
+      ],
+      "lrud": [
+        {
+          "year": 2025,
+          "lr": [
+            0.65,
+            0.4,
+            0.42,
+            0.5
+          ],
+          "standalone": false
+        }
+      ],
+      "method": "TB incoming/outgoing horizontal bisector"
+    },
+    "y:4a6b2": {
+      "station": [
+        -0.600917,
+        34.119078,
+        1592.987152
+      ],
+      "center": [
+        -0.48507,
+        34.346244,
+        1592.992152
+      ],
+      "lrud": [
+        {
+          "year": 2025,
+          "lr": [
+            0,
+            0.51,
+            0.71,
+            0.7
+          ],
+          "standalone": false
+        }
+      ],
+      "method": "TB incoming/outgoing horizontal bisector"
+    },
+    "y:4a6b3": {
+      "station": [
+        -5.343909,
+        37.260777,
+        1593.086457
+      ],
+      "center": [
+        -5.343909,
+        37.260777,
+        1593.086457
+      ],
+      "lrud": [],
+      "method": "no LRUD; unshifted terminal station"
+    },
+    "y:4a7": {
+      "station": [
+        3.780671,
+        28.94427,
+        1587.842379
+      ],
+      "center": [
+        2.849997,
+        29.349325,
+        1590.932379
+      ],
+      "lrud": [
+        {
+          "year": 2025,
+          "lr": [
+            0,
+            2.03,
+            7.55,
+            1.37
+          ],
+          "standalone": false
+        }
+      ],
+      "method": "TB incoming/outgoing horizontal bisector"
+    },
+    "y:4a8": {
+      "station": [
+        3.122971,
+        23.189564,
+        1591.461727
+      ],
+      "center": [
+        3.00876,
+        23.138761,
+        1592.851727
+      ],
+      "lrud": [
+        {
+          "year": 2025,
+          "lr": [
+            0.55,
+            0.8,
+            2.78,
+            0
+          ],
+          "standalone": false
+        }
+      ],
+      "method": "TB incoming/outgoing horizontal bisector"
+    },
+    "y:4a9": {
+      "station": [
+        7.589565,
+        20.00122,
+        1593.459125
+      ],
+      "center": [
+        7.932347,
+        20.481428,
+        1593.464125
+      ],
+      "lrud": [
+        {
+          "year": 2025,
+          "lr": [
+            2.19,
+            1.01,
+            0.69,
+            0.68
+          ],
+          "standalone": false
+        }
+      ],
+      "method": "TB incoming/outgoing horizontal bisector"
+    }
+  },
+  "source_shots": [
+    {
+      "A": "d2:0",
+      "B": "d2:1",
+      "d": 8.3,
+      "clino": -7,
+      "azimuth": 310,
+      "year": 2020,
+      "lr": [
+        0.6,
+        0,
+        0.3,
+        1.5
+      ]
+    },
+    {
+      "A": "d2:1",
+      "B": "d2:2",
+      "d": 6.2,
+      "clino": -5,
+      "azimuth": 290,
+      "year": 2020,
+      "lr": [
+        1.67,
+        2.12,
+        1.3,
+        0.1
+      ]
+    },
+    {
+      "A": "d2:2",
+      "B": "d2:3",
+      "d": 15.76,
+      "clino": -13,
+      "azimuth": 325,
+      "year": 2020,
+      "lr": [
+        0.81,
+        0.79,
+        1.47,
+        8
+      ]
+    },
+    {
+      "A": "d2:3",
+      "B": "d2:4",
+      "d": 6.72,
+      "clino": -44,
+      "azimuth": 340,
+      "year": 2020,
+      "lr": [
+        2.42,
+        1.09,
+        9,
+        1.65
+      ]
+    },
+    {
+      "A": "d2:4",
+      "B": "d2:5",
+      "d": 9.14,
+      "clino": -15,
+      "azimuth": 355,
+      "year": 2020,
+      "lr": [
+        0.99,
+        2.64,
+        1.16,
+        1.17
+      ]
+    },
+    {
+      "A": "d2:5",
+      "B": "d2:6",
+      "d": 4.61,
+      "clino": -34,
+      "azimuth": 80,
+      "year": 2020,
+      "lr": [
+        2.98,
+        1.92,
+        2.33,
+        2.1
+      ]
+    },
+    {
+      "A": "d2:6",
+      "B": "d2:7",
+      "d": 5.5,
+      "clino": -4,
+      "azimuth": 355,
+      "year": 2020,
+      "lr": [
+        4,
+        0.7,
+        2,
+        2
+      ]
+    },
+    {
+      "A": "d2:7",
+      "B": "d2:8",
+      "d": 4.53,
+      "clino": 7,
+      "azimuth": 120,
+      "year": 2020,
+      "lr": [
+        0.18,
+        0.88,
+        1.19,
+        1.3
+      ]
+    },
+    {
+      "A": "d2:8",
+      "B": "d2:9",
+      "d": 7.3,
+      "clino": 3,
+      "azimuth": 95,
+      "year": 2020,
+      "lr": [
+        1.48,
+        1.29,
+        1.66,
+        1
+      ]
+    },
+    {
+      "A": "d2:9",
+      "B": "d2:10",
+      "d": 2.24,
+      "clino": 12,
+      "azimuth": 340,
+      "year": 2020,
+      "lr": [
+        0.97,
+        3.32,
+        1.03,
+        9
+      ]
+    },
+    {
+      "A": "d2:10",
+      "B": "d2:11",
+      "d": 2.71,
+      "clino": -6,
+      "azimuth": 344,
+      "year": 2020,
+      "lr": [
+        1.3,
+        0.59,
+        0.91,
+        4.33
+      ]
+    },
+    {
+      "A": "d2:11",
+      "B": "d2:12",
+      "d": 4.22,
+      "clino": -52,
+      "azimuth": 321,
+      "year": 2020,
+      "lr": [
+        1.85,
+        2.77,
+        3.11,
+        2.15
+      ]
+    },
+    {
+      "A": "d2:12",
+      "B": "d2:13",
+      "d": 6.87,
+      "clino": -8,
+      "azimuth": 209,
+      "year": 2020,
+      "lr": [
+        0.28,
+        0.71,
+        1.14,
+        1.86
+      ]
+    },
+    {
+      "A": "d2:13",
+      "B": "y:0",
+      "d": 2.71,
+      "clino": -8,
+      "azimuth": 299,
+      "year": 2020,
+      "lr": [
+        0.39,
+        0.4,
+        1.02,
+        1
+      ]
+    },
+    {
+      "A": "y:0",
+      "B": "y:1",
+      "d": 5.88,
+      "clino": -62,
+      "azimuth": 356,
+      "year": 2025,
+      "lr": [
+        2.19,
+        1.81,
+        5.85,
+        8.17
+      ]
+    },
+    {
+      "A": "y:1",
+      "B": "y:2",
+      "d": 7.93,
+      "clino": -62,
+      "azimuth": 287,
+      "year": 2025,
+      "lr": [
+        0.29,
+        1.94,
+        2.7,
+        5.56
+      ]
+    },
+    {
+      "A": "y:2",
+      "B": "y:3",
+      "d": 5.52,
+      "clino": -52,
+      "azimuth": 69,
+      "year": 2025,
+      "lr": [
+        1.06,
+        1.2,
+        1.7,
+        0.77
+      ]
+    },
+    {
+      "A": "y:3",
+      "B": "y:4",
+      "d": 3.94,
+      "clino": 0,
+      "azimuth": 124,
+      "year": 2025,
+      "lr": [
+        0,
+        1.21,
+        0.9,
+        1.18
+      ]
+    },
+    {
+      "A": "y:4",
+      "B": "y:5",
+      "d": 3.85,
+      "clino": -38,
+      "azimuth": 144,
+      "year": 2025,
+      "lr": [
+        2.94,
+        0,
+        3.71,
+        20.08
+      ]
+    },
+    {
+      "A": "y:5",
+      "B": "y:6",
+      "d": 6.78,
+      "clino": -63,
+      "azimuth": 161,
+      "year": 2025,
+      "lr": [
+        2.95,
+        0,
+        6.29,
+        1.93
+      ]
+    },
+    {
+      "A": "y:6",
+      "B": "y:7",
+      "d": 7.4,
+      "clino": -76,
+      "azimuth": 118,
+      "year": 2025,
+      "lr": [
+        -4.01,
+        0,
+        14.71,
+        12.06
+      ]
+    },
+    {
+      "A": "y:7",
+      "B": "y:8",
+      "d": 11.3,
+      "clino": -77,
+      "azimuth": 152,
+      "year": 2025,
+      "lr": [
+        6.86,
+        0,
+        11.91,
+        1.31
+      ]
+    },
+    {
+      "A": "y:8",
+      "B": "y:9",
+      "d": 7.29,
+      "clino": -4,
+      "azimuth": 31,
+      "year": 2025,
+      "lr": [
+        1.94,
+        0.72,
+        2.1,
+        0.97
+      ]
+    },
+    {
+      "A": "y:9",
+      "B": "y:10",
+      "d": 7.45,
+      "clino": -2,
+      "azimuth": 344,
+      "year": 2025,
+      "lr": [
+        0.61,
+        1.26,
+        1.4,
+        3.81
+      ]
+    },
+    {
+      "A": "y:10",
+      "B": "y:11",
+      "d": 5.65,
+      "clino": -18,
+      "azimuth": 326,
+      "year": 2025,
+      "lr": [
+        0.21,
+        0.75,
+        3.86,
+        2.72
+      ]
+    },
+    {
+      "A": "y:11",
+      "B": "y:12",
+      "d": 9.98,
+      "clino": -15,
+      "azimuth": 1,
+      "year": 2025,
+      "lr": [
+        0.59,
+        1.22,
+        2.02,
+        0.84
+      ]
+    },
+    {
+      "A": "y:12",
+      "B": "y:13",
+      "d": 7.2,
+      "clino": -1,
+      "azimuth": 355,
+      "year": 2025,
+      "lr": [
+        0.71,
+        0.58,
+        2.61,
+        1.17
+      ]
+    },
+    {
+      "A": "y:13",
+      "B": "y:14",
+      "d": 3.65,
+      "clino": 5,
+      "azimuth": 359,
+      "year": 2025,
+      "lr": [
+        0.42,
+        0.48,
+        2.01,
+        6.29
+      ]
+    },
+    {
+      "A": "y:14",
+      "B": "y:15",
+      "d": 11.5,
+      "clino": -79,
+      "azimuth": 354,
+      "year": 2025,
+      "lr": [
+        1.01,
+        3.75,
+        10.25,
+        2.09
+      ]
+    },
+    {
+      "A": "y:15",
+      "B": "y:16",
+      "d": 3.43,
+      "clino": -1,
+      "azimuth": 321,
+      "year": 2025,
+      "lr": [
+        0,
+        0.68,
+        7.06,
+        1.87
+      ]
+    },
+    {
+      "A": "y:16",
+      "B": "y:17",
+      "d": 3,
+      "clino": -3,
+      "azimuth": 307,
+      "year": 2025,
+      "lr": [
+        0,
+        0.43,
+        2.28,
+        1.69
+      ]
+    },
+    {
+      "A": "y:17",
+      "B": "y:18",
+      "d": 2.52,
+      "clino": 4,
+      "azimuth": 288,
+      "year": 2025,
+      "lr": [
+        0,
+        1.41,
+        1.51,
+        12.27
+      ]
+    },
+    {
+      "A": "y:18",
+      "B": "y:19",
+      "d": 12.55,
+      "clino": -69,
+      "azimuth": 330,
+      "year": 2025,
+      "lr": [
+        3.5,
+        4.47,
+        6.35,
+        1.2
+      ]
+    },
+    {
+      "A": "y:19",
+      "B": "y:20",
+      "d": 4.51,
+      "clino": 0,
+      "azimuth": 110,
+      "year": 2025,
+      "lr": [
+        0,
+        1.82,
+        10.12,
+        1.35
+      ]
+    },
+    {
+      "A": "y:20",
+      "B": "y:21",
+      "d": 10.44,
+      "clino": -7,
+      "azimuth": 140,
+      "year": 2025,
+      "lr": [
+        3.76,
+        0,
+        1.62,
+        1
+      ]
+    },
+    {
+      "A": "y:21",
+      "B": "y:22",
+      "d": 3.06,
+      "clino": 0,
+      "azimuth": 12,
+      "year": 2025,
+      "lr": [
+        0.93,
+        1.61,
+        1.52,
+        1.04
+      ]
+    },
+    {
+      "A": "y:22",
+      "B": "y:23",
+      "d": 3.45,
+      "clino": 1,
+      "azimuth": 313,
+      "year": 2025,
+      "lr": [
+        1.12,
+        0,
+        1.19,
+        1.37
+      ]
+    },
+    {
+      "A": "y:23",
+      "B": "y:24",
+      "d": 3.17,
+      "clino": -7,
+      "azimuth": 121,
+      "year": 2025,
+      "lr": [
+        0,
+        0.83,
+        2.17,
+        1.36
+      ]
+    },
+    {
+      "A": "y:24",
+      "B": "y:25",
+      "d": 6.17,
+      "clino": 1,
+      "azimuth": 128,
+      "year": 2025,
+      "lr": [
+        1.71,
+        0,
+        1.18,
+        2.75
+      ]
+    },
+    {
+      "A": "y:25",
+      "B": "y:26",
+      "d": 2.61,
+      "clino": -16,
+      "azimuth": 131,
+      "year": 2025,
+      "lr": [
+        0.83,
+        1.26,
+        1.37,
+        2.08
+      ]
+    },
+    {
+      "A": "y:26",
+      "B": "y:27",
+      "d": 7.55,
+      "clino": -8,
+      "azimuth": 115,
+      "year": 2025,
+      "lr": [
+        1.63,
+        1.42,
+        2.33,
+        0.92
+      ]
+    },
+    {
+      "A": "y:27",
+      "B": "y:28",
+      "d": 4.5,
+      "clino": -12,
+      "azimuth": 141,
+      "year": 2025,
+      "lr": [
+        1.09,
+        1.03,
+        0.76,
+        0.42
+      ]
+    },
+    {
+      "A": "y:28",
+      "B": "y:29",
+      "d": 9.44,
+      "clino": 2,
+      "azimuth": 144,
+      "year": 2025,
+      "lr": [
+        1.1,
+        0.85,
+        0.82,
+        1.35
+      ]
+    },
+    {
+      "A": "y:29",
+      "B": "y:30",
+      "d": 5.08,
+      "clino": -7,
+      "azimuth": 158,
+      "year": 2025,
+      "lr": [
+        1.24,
+        0,
+        1.03,
+        1.6
+      ]
+    },
+    {
+      "A": "y:30",
+      "B": "y:31",
+      "d": 4.18,
+      "clino": 0,
+      "azimuth": 162,
+      "year": 2025,
+      "lr": [
+        0.81,
+        0,
+        1.28,
+        2.81
+      ]
+    },
+    {
+      "A": "y:31",
+      "B": "y:32",
+      "d": 5.78,
+      "clino": -15,
+      "azimuth": 137,
+      "year": 2025,
+      "lr": [
+        0.37,
+        0.94,
+        2.89,
+        1.12
+      ]
+    },
+    {
+      "A": "y:32",
+      "B": "y:33",
+      "d": 2.53,
+      "clino": 7,
+      "azimuth": 208,
+      "year": 2025,
+      "lr": [
+        1.21,
+        0.38,
+        2.7,
+        1.24
+      ]
+    },
+    {
+      "A": "y:33",
+      "B": "y:34",
+      "d": 2.3,
+      "clino": 1,
+      "azimuth": 99,
+      "year": 2025,
+      "lr": [
+        1.06,
+        0,
+        0.57,
+        1.56
+      ]
+    },
+    {
+      "A": "y:34",
+      "B": "y:35",
+      "d": 7.05,
+      "clino": -45,
+      "azimuth": 66,
+      "year": 2025,
+      "lr": [
+        1.37,
+        3.64,
+        0.67,
+        6.16
+      ]
+    },
+    {
+      "A": "y:35",
+      "B": "y:36",
+      "d": 5.42,
+      "clino": -39,
+      "azimuth": 109,
+      "year": 2025,
+      "lr": [
+        1.2,
+        1.17,
+        1,
+        2
+      ]
+    },
+    {
+      "A": "y:36",
+      "B": "y:37",
+      "d": 7.21,
+      "clino": -6,
+      "azimuth": 151,
+      "year": 2025,
+      "lr": [
+        1.7,
+        0,
+        1,
+        0.74
+      ]
+    },
+    {
+      "A": "y:37",
+      "B": "y:38",
+      "d": 3.63,
+      "clino": -7,
+      "azimuth": 98,
+      "year": 2025,
+      "lr": [
+        0,
+        1.71,
+        2.95,
+        2.87
+      ]
+    },
+    {
+      "A": "y:38",
+      "B": "y:39",
+      "d": 3.5,
+      "clino": -25,
+      "azimuth": 74,
+      "year": 2025,
+      "lr": [
+        2.07,
+        0,
+        3.33,
+        1.87
+      ]
+    },
+    {
+      "A": "y:39",
+      "B": "y:40",
+      "d": 5.11,
+      "clino": -27,
+      "azimuth": 344,
+      "year": 2025,
+      "lr": [
+        0,
+        1.74,
+        1.72,
+        1.14
+      ]
+    },
+    {
+      "A": "y:40",
+      "B": "y:41",
+      "d": 5.61,
+      "clino": -25,
+      "azimuth": 25,
+      "year": 2025,
+      "lr": [
+        1.74,
+        0,
+        1.3,
+        1.2
+      ]
+    },
+    {
+      "A": "y:41",
+      "B": "y:42",
+      "d": 9.66,
+      "clino": 2,
+      "azimuth": 324,
+      "year": 2025,
+      "lr": [
+        0,
+        2.87,
+        2.9,
+        1.2
+      ]
+    },
+    {
+      "A": "y:42",
+      "B": "y:43",
+      "d": 7.96,
+      "clino": -36,
+      "azimuth": 17,
+      "year": 2025,
+      "lr": [
+        0,
+        2.68,
+        1.73,
+        1.33
+      ]
+    },
+    {
+      "A": "y:43",
+      "B": "y:44",
+      "d": 4.02,
+      "clino": -9,
+      "azimuth": 70,
+      "year": 2025,
+      "lr": [
+        3.34,
+        0,
+        1.81,
+        1.05
+      ]
+    },
+    {
+      "A": "y:44",
+      "B": "y:45",
+      "d": 3.8,
+      "clino": -9,
+      "azimuth": 306,
+      "year": 2025,
+      "lr": [
+        0,
+        1.34,
+        0.5,
+        1.2
+      ]
+    },
+    {
+      "A": "y:45",
+      "B": "y:46",
+      "d": 10.28,
+      "clino": -15,
+      "azimuth": 9,
+      "year": 2025,
+      "lr": [
+        3.63,
+        5.15,
+        3.12,
+        2.21
+      ]
+    },
+    {
+      "A": "y:46",
+      "B": "y:47",
+      "d": 9.43,
+      "clino": -20,
+      "azimuth": 0,
+      "year": 2025,
+      "lr": [
+        2.11,
+        2.17,
+        1.04,
+        0
+      ]
+    },
+    {
+      "A": "y:47",
+      "B": "y:48",
+      "d": 7.03,
+      "clino": -15,
+      "azimuth": 347,
+      "year": 2025,
+      "lr": [
+        0,
+        1.72,
+        0.75,
+        1.05
+      ]
+    },
+    {
+      "A": "y:48",
+      "B": "y:49",
+      "d": 5.3,
+      "clino": -5,
+      "azimuth": 97,
+      "year": 2025,
+      "lr": [
+        1.44,
+        0.72,
+        0.68,
+        0.99
+      ]
+    },
+    {
+      "A": "y:49",
+      "B": "y:50",
+      "d": 2.77,
+      "clino": -8,
+      "azimuth": 118,
+      "year": 2025,
+      "lr": [
+        2.25,
+        0.79,
+        8,
+        0.79
+      ]
+    },
+    {
+      "A": "y:50",
+      "B": "y:50w",
+      "d": 4.07,
+      "clino": -9,
+      "azimuth": 64,
+      "year": 2025,
+      "lr": null
+    },
+    {
+      "A": "y:50",
+      "B": "y:50b",
+      "d": 3.53,
+      "clino": 88,
+      "azimuth": 140,
+      "year": 2025,
+      "lr": null
+    },
+    {
+      "A": "y:49",
+      "B": "y:49a",
+      "d": 4.82,
+      "clino": 2,
+      "azimuth": 303,
+      "year": 2025,
+      "lr": [
+        0.32,
+        0.79,
+        1.21,
+        0.72
+      ]
+    },
+    {
+      "A": "y:4",
+      "B": "y:4a",
+      "d": 1.15,
+      "clino": 0,
+      "azimuth": 110,
+      "year": 2025,
+      "lr": [
+        0.36,
+        0.89,
+        0.82,
+        5.8
+      ]
+    },
+    {
+      "A": "y:4a",
+      "B": "y:4a1",
+      "d": 2.37,
+      "clino": -37,
+      "azimuth": 117,
+      "year": 2025,
+      "lr": [
+        0,
+        1.74,
+        2.44,
+        1.59
+      ]
+    },
+    {
+      "A": "y:4a1",
+      "B": "y:4a2",
+      "d": 4.13,
+      "clino": 1,
+      "azimuth": 135,
+      "year": 2025,
+      "lr": [
+        3.45,
+        1,
+        2.19,
+        1.33
+      ]
+    },
+    {
+      "A": "y:4a2",
+      "B": "y:4a3",
+      "d": 6.57,
+      "clino": 6,
+      "azimuth": 73,
+      "year": 2025,
+      "lr": [
+        1.17,
+        0,
+        4.95,
+        1
+      ]
+    },
+    {
+      "A": "y:4a3",
+      "B": "y:4a4",
+      "d": 3.36,
+      "clino": 11,
+      "azimuth": 40,
+      "year": 2025,
+      "lr": [
+        0,
+        2.87,
+        1.8,
+        1.21
+      ]
+    },
+    {
+      "A": "y:4a4",
+      "B": "y:4a5",
+      "d": 5.2,
+      "clino": 27,
+      "azimuth": 142,
+      "year": 2025,
+      "lr": [
+        0.7,
+        0.73,
+        2.05,
+        3.99
+      ]
+    },
+    {
+      "A": "y:4a5",
+      "B": "y:4a6",
+      "d": 5.14,
+      "clino": 28,
+      "azimuth": 140,
+      "year": 2025,
+      "lr": [
+        1.42,
+        2.89,
+        2.2,
+        0.97
+      ]
+    },
+    {
+      "A": "y:4a6",
+      "B": "y:4a6b1",
+      "d": 7.42,
+      "clino": 40,
+      "azimuth": 255,
+      "year": 2025,
+      "lr": [
+        1.05,
+        1.09,
+        1.23,
+        0
+      ]
+    },
+    {
+      "A": "y:4a6",
+      "B": "y:4a6a1",
+      "d": 2.21,
+      "clino": 14,
+      "azimuth": 280,
+      "year": 2025,
+      "lr": [
+        0.65,
+        0.4,
+        0.42,
+        0.5
+      ]
+    },
+    {
+      "A": "y:4a6b1",
+      "B": "y:4a6b2",
+      "d": 3.63,
+      "clino": 27,
+      "azimuth": 285,
+      "year": 2025,
+      "lr": [
+        0,
+        0.51,
+        0.71,
+        0.7
+      ]
+    },
+    {
+      "A": "y:4a6b2",
+      "B": "y:4a6b3",
+      "d": 5.69,
+      "clino": 1,
+      "azimuth": 298,
+      "year": 2025,
+      "lr": null
+    },
+    {
+      "A": "y:4a6",
+      "B": "y:4a7",
+      "d": 6.67,
+      "clino": 11,
+      "azimuth": 215,
+      "year": 2025,
+      "lr": [
+        0,
+        2.03,
+        7.55,
+        1.37
+      ]
+    },
+    {
+      "A": "y:4a7",
+      "B": "y:4a8",
+      "d": 6.83,
+      "clino": 32,
+      "azimuth": 181,
+      "year": 2025,
+      "lr": [
+        0.55,
+        0.8,
+        2.78,
+        0
+      ]
+    },
+    {
+      "A": "y:4a8",
+      "B": "y:4a9",
+      "d": 5.84,
+      "clino": 20,
+      "azimuth": 120,
+      "year": 2025,
+      "lr": [
+        2.19,
+        1.01,
+        0.69,
+        0.68
+      ]
+    },
+    {
+      "A": "y:4a9",
+      "B": "y:4a10",
+      "d": 4.7,
+      "clino": 17,
+      "azimuth": 213,
+      "year": 2025,
+      "lr": null
+    }
+  ]
+}
