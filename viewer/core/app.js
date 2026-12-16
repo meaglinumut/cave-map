@@ -30,19 +30,37 @@ async function main(){
       return value===config.terrain.gridNoData?NaN:value;
     });
   }
-  // Optional display-only DEM datum alignment; raw survey and DEM remain unchanged.
-  const terrainOffset=config.terrain.displayElevationOffset??0;
-  if(terrainOffset){
-    if(data.grid)for(let i=0;i<data.grid.length;i++)if(Number.isFinite(data.grid[i]))data.grid[i]+=terrainOffset;
+  const frame=geographicFrame(config.frame), datum=config.survey.entranceElevation;
+  const elevation=await elevationModel(config.terrain,data,manifestUrl,report);
+  // Align only the displayed cave, not the DEM or source survey.
+  let caveOffset=0;
+  if(config.survey.alignEntranceToDEM){
+    const entrance=data.stations.find(s=>s.id===config.survey.entranceId);
+    if(!entrance)throw Error('DEM hizalaması: giriş istasyonu bulunamadı');
+    const surface=elevation.sample(entrance.point[0],entrance.point[1]);
+    if(!Number.isFinite(surface))throw Error('DEM hizalaması: giriş kotu bulunamadı');
+    caveOffset=surface-entrance.point[2];
+    const shifted=new Set();
+    const shift=p=>{
+      if(!p||shifted.has(p))return;
+      shifted.add(p);p[2]+=caveOffset;
+    };
+    for(const s of data.stations){s.rawElevation=s.point[2];shift(s.point);}
+    for(const p of data.lines??[])shift(p);
+    for(const p of data.main??[])shift(p);
+    for(const part of data.parts??[])for(const p of part.lines??[])shift(p);
+    for(const p of data.walls??[])shift(p);
+    for(const [,p] of data.marks??[])shift(p);
     for(const s of data.stations){
-      if(Number.isFinite(s.surface))s.surface+=terrainOffset;
-      if(Number.isFinite(s.gap))s.gap+=terrainOffset;
+      s.surface=elevation.sample(s.point[0],s.point[1]);
+      s.gap=s.surface===null?null:s.surface-s.point[2];
     }
+    viewport.dataset.caveElevationOffset=String(caveOffset);
+    viewport.dataset.entranceDemElevation=String(surface);
+    viewport.dataset.entranceModelElevation=String(entrance.point[2]);
   }
   const mainRoute=data.parts?branchRoutes(data,config.survey):null,nav=config.navigation??{};
   let part=null,markBranch;
-  const frame=geographicFrame(config.frame), datum=config.survey.entranceElevation;
-  const elevation=await elevationModel(config.terrain,data,manifestUrl,report);
   let queued=0, dead=false, ready=false;
   function invalidate(){if(ready&&!queued&&!dead)queued=requestAnimationFrame(draw);}
   const viewer=buildScene(viewport,config,data,invalidate);
@@ -123,7 +141,10 @@ async function main(){
   if(config.context)read(url(config.context)).then(collection=>{addGeo(collection,'context');addGeo(collection,'lakes');}).catch(e=>report(`Çevre verisi açılamadı · ${e.message}`));
   if(config.caves)read(url(config.caves)).then(collection=>addGeo(collection,'caves')).catch(e=>report(`${config.caveLayerLabel??'Bolkar mağara noktaları'} açılamadı · ${e.message}`));
   if(config.camp)read(url(config.camp)).then(collection=>addGeo(collection,'camp')).catch(e=>report(`Kamp noktası açılamadı · ${e.message}`));
-  if(config.survey.mesh)loadVolume(config.survey,url).then(mesh=>viewer.loadMesh(...mesh)).catch(e=>report(`Hacim modeli açılamadı · ${e.message}`));
+  if(config.survey.mesh)loadVolume(config.survey,url).then(([vertices,indices])=>{
+    if(caveOffset)for(let i=2;i<vertices.length;i+=3)vertices[i]+=caveOffset;
+    viewer.loadMesh(vertices,indices);
+  }).catch(e=>report(`Hacim modeli açılamadı · ${e.message}`));
 
   const inlet=data.stations.find(s=>s.id===config.survey.entranceId);
   const inletLabel=inlet?mapAnnotation(viewport,viewer.world(inlet.point),config.survey.entranceLabel??'Giriş','entrance',-1):null;
@@ -142,7 +163,7 @@ async function main(){
     if(selected){
       get('station-title').textContent=`İstasyon ${selected.id}`;
       const z=elevation.sample(...selected.point.slice(0,2));
-      const rows=[['Ölçüm kotu',selected.point[2]],['Yüzey kotu (DEM)',z],['Düşey fark',z===null?null:z-selected.point[2]]];
+      const rows=config.survey.alignEntranceToDEM?[['Ham ölçüm kotu',selected.rawElevation],['Hizalanmış model kotu',selected.point[2]],['Yüzey kotu (DEM)',z],['Düşey fark',z===null?null:z-selected.point[2]]]:[['Ölçüm kotu',selected.point[2]],['Yüzey kotu (DEM)',z],['Düşey fark',z===null?null:z-selected.point[2]]];
       const info=get('station-info');info.replaceChildren();
       for(const [name,value] of rows){const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=name;dd.textContent=value===null?'—':`${format(value,2)} m`;info.append(dt,dd);}
       if(data.parts){
