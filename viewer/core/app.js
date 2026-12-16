@@ -1,9 +1,9 @@
 import * as T from 'three';
 import {read, geographicFrame, adaptSurvey, loadVolume, format} from './data.js?v=3fd54c7';
 import {branchRoutes,branchControls,fitView} from './branches.js?v=3fd54c7';
-import {sectionAzimuth} from './section.js?v=derme-section-4';
+import {sectionAzimuth,volumeCenterline} from './section.js?v=derme-centerline-5';
 import {buildScene} from './scene.js?v=3fd54c7';
-import {elevationModel, createTerrain} from './terrain.js?v=derme-section-4';
+import {elevationModel, createTerrain} from './terrain.js?v=derme-centerline-5';
 import {layerControls} from './layers.js';
 import {createTrail} from './trail.js';
 import {profileOverlay} from './profile.js';
@@ -143,6 +143,10 @@ async function main(){
   if(config.camp)read(url(config.camp)).then(collection=>addGeo(collection,'camp')).catch(e=>report(`Kamp noktası açılamadı · ${e.message}`));
   if(config.survey.mesh)loadVolume(config.survey,url).then(([vertices,indices])=>{
     if(caveOffset)for(let i=2;i<vertices.length;i+=3)vertices[i]+=caveOffset;
+    if(config.terrain.section?.followVolumeCenterline&&data.edges){
+      terrain.setSectionCenterline(volumeCenterline(vertices,data.stations,data.edges,config.terrain.section.centerlineSpacing??2));
+      viewport.dataset.sectionCenterline='mesh';
+    }
     viewer.loadMesh(vertices,indices);
   }).catch(e=>report(`Hacim modeli açılamadı · ${e.message}`));
 
