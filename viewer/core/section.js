@@ -50,12 +50,15 @@ export function volumeCenterline(vertices,stations,edges,spacing=2){
     }
     const at=(t,offset)=>leg.p.map((v,j)=>v+t*leg.d[j]+offset[j]);
     leg.centres=[at(0,offsets[0]),...offsets.map((o,i)=>at((i+.5)/leg.n,o)),at(1,offsets.at(-1))];
+    // Horizontal half-width bound from the actual local mesh samples.
+    const radii=leg.bins.map(b=>b.count>=4?Math.hypot(b.hi[0]-b.lo[0],b.hi[1]-b.lo[1])/2:0);
+    leg.centres.forEach((p,i)=>p.push(radii[Math.max(0,Math.min(radii.length-1,i-1))]));
   }
   return path=>{
     const result=[];
     for(let i=1;i<path.length;i++){
       const entry=byEdge.get(byPoint.get(path[i-1])+":"+byPoint.get(path[i]));
-      const line=entry?(entry.reverse?[...entry.leg.centres].reverse():entry.leg.centres):[path[i-1],path[i]];
+      const line=entry?(entry.reverse?[...entry.leg.centres].reverse():entry.leg.centres):[[...path[i-1],0],[...path[i],0]];
       if(result.length){const prev=result.pop();result.push(prev.map((v,j)=>(v+line[0][j])/2));}
       else result.push(line[0]);
       result.push(...line.slice(1));
@@ -64,6 +67,36 @@ export function volumeCenterline(vertices,stations,edges,spacing=2){
     // One local pass suppresses bin noise, without changing route topology.
     return result.map((p,i)=>i===0||i===result.length-1?p:p.map((v,j)=>.25*result[i-1][j]+.5*v+.25*result[i+1][j]));
   };
+}
+
+function localCut(uv,{clearance=1.5,maxClearance=3.5,smoothing=2.5,step=1}={}){
+  if(uv.length<2)return uv;
+  const distances=[0];
+  for(let i=1;i<uv.length;i++)distances.push(distances.at(-1)+Math.hypot(uv[i][0]-uv[i-1][0],uv[i][1]-uv[i-1][1]));
+  const total=distances.at(-1);
+  if(total<1e-8)return uv.map(([u,v,r])=>[u,v-Math.min(maxClearance,Math.max(clearance,(r??0)+.5))]);
+  // Keep route order, including folds. Never use the minimum across
+  // different legs with overlapping screen-horizontal coordinates.
+  const count=Math.max(1,Math.ceil(total/step)),samples=[];
+  let j=1;
+  for(let i=0;i<=count;i++){
+    const s=total*i/count;
+    while(j<distances.length-1&&distances[j]<s)j++;
+    const a=uv[j-1],b=uv[j],t=(s-distances[j-1])/(distances[j]-distances[j-1]||1);
+    samples.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,(a[2]??0)+((b[2]??0)-(a[2]??0))*t]);
+  }
+  return samples.map((p,i)=>{
+    let u=0,v=0,w=0;
+    const radius=Math.floor(smoothing/(total/count));
+    for(let k=-radius;k<=radius;k++){
+      const q=samples[Math.max(0,Math.min(count,i+k))],weight=radius+1-Math.abs(k);
+      u+=q[0]*weight;v+=q[1]*weight;w+=weight;
+    }
+    // End points stay aligned with their original extended cut.
+    if(i===0||i===count){u=p[0];v=p[1];w=1;}
+    const offset=Math.min(maxClearance,Math.max(clearance,p[2]+.5));
+    return [u/w,v/w-offset];
+  });
 }
 
 function clearanceEnvelope(uv, clearance=7, smoothing=8, step=1){
@@ -96,12 +129,12 @@ function clearanceEnvelope(uv, clearance=7, smoothing=8, step=1){
 export function sectionFrame(path,options={}){
   const [x,y]=path[0],az=sectionAzimuth(path)*Math.PI/180;
   const c=Math.cos(az),s=Math.sin(az);
-  const uv=(options.centerPath??path).map(([a,b])=>[(a-x)*c-(b-y)*s,(a-x)*s+(b-y)*c]);
+  const uv=(options.centerPath??path).map(([a,b,,r])=>[(a-x)*c-(b-y)*s,(a-x)*s+(b-y)*c,r??0]);
   const u=uv.map(p=>p[0]),v=uv.map(p=>p[1]);
-  const cutUV=options.clearance>0?clearanceEnvelope(uv,options.clearance,options.smoothing??8,options.step??1):uv;
-  const left=Math.min(...u)-10,right=Math.max(...u)+10;
+  const cutUV=options.localFollow?localCut(uv,options):options.clearance>0?clearanceEnvelope(uv,options.clearance,options.smoothing??8,options.step??1):uv;
+  const left=Math.min(...u,...cutUV.map(p=>p[0]))-10,right=Math.max(...u,...cutUV.map(p=>p[0]))+10;
   const back=Math.min(...v,...cutUV.map(p=>p[1]))-10,front=Math.max(...v,...cutUV.map(p=>p[1]))+10;
-  const cutPath=options.clearance>0?cutUV.map(([u,v])=>[x+u*c+v*s,y-u*s+v*c]):path;
+  const cutPath=options.localFollow||options.clearance>0?cutUV.map(([u,v])=>[x+u*c+v*s,y-u*s+v*c]):path;
   const matrix=new T.Matrix3().set(
     c/(right-left),-s/(right-left),(-c*x+s*y-left)/(right-left),
     s/(front-back),c/(front-back),(-s*x-c*y-back)/(front-back),
@@ -110,7 +143,7 @@ export function sectionFrame(path,options={}){
   return {matrix,uv:cutUV,cutPath,left,right,back,front,c,s};
 }
 
-export function createSection(group,model,datum,{resolution,material:style,bottomMargin=220,clearance=0,smoothing=8,step=1}){
+export function createSection(group,model,datum,{resolution,material:style,bottomMargin=220,clearance=0,smoothing=8,step=1,localFollow=false,maxClearance=3.5}){
   const matrix=new T.Matrix3();
   const limestone=style==='limestone';
   const material=limestone?limestoneMaterial():new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide});
@@ -119,7 +152,7 @@ export function createSection(group,model,datum,{resolution,material:style,botto
   let source,mask,resolveCenterline;
   function build(path){
     source=path;
-    const frame=sectionFrame(path,{clearance,smoothing,step,centerPath:resolveCenterline?.(path)}),{left,right,back,front,c,s,uv,cutPath}=frame;
+    const frame=sectionFrame(path,{clearance,smoothing,step,localFollow,maxClearance,centerPath:resolveCenterline?.(path)}),{left,right,back,front,c,s,uv,cutPath}=frame;
     matrix.copy(frame.matrix);
     if(limestone)material.uniforms.axis.value.set(c,s);
     // Extend both ends to opposite edges. Clamped texture edges continue
