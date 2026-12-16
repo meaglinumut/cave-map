@@ -113,9 +113,12 @@
     "reliefRange": 1814,
     "profileBuffer": 120,
     "section": {
-      "resolution": 1024,
+      "resolution": 2048,
       "material": "limestone",
-      "bottomMargin": 40
+      "bottomMargin": 40,
+      "clearance": 7,
+      "smoothing": 8,
+      "step": 1
     }
   },
   "surfaceSelector": true,
