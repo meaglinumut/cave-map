@@ -1,9 +1,9 @@
 import * as T from 'three';
 import {read, geographicFrame, adaptSurvey, loadVolume, format} from './data.js?v=3fd54c7';
 import {branchRoutes,branchControls,fitView} from './branches.js?v=3fd54c7';
-import {sectionAzimuth,volumeCenterline} from './section.js?v=derme-srv-8';
+import {sectionAzimuth,volumeCenterline} from './section.js?v=derme-mesh-cut-9';
 import {buildScene} from './scene.js?v=3fd54c7';
-import {elevationModel, createTerrain} from './terrain.js?v=derme-srv-8';
+import {elevationModel, createTerrain} from './terrain.js?v=derme-mesh-cut-9';
 import {layerControls} from './layers.js';
 import {createTrail} from './trail.js';
 import {profileOverlay} from './profile.js';
@@ -82,12 +82,48 @@ async function main(){
       if(error>.002)throw Error('SRV istasyonu modelle uyuşmuyor: '+station.id);
       points.set(station.point,[row.center[0],row.center[1],row.center[2]+caveOffset]);
     }
-    terrain.setSectionCenterline(path=>path.map(p=>{
-      const center=points.get(p);
-      if(!center)throw Error('Kesit için SRV merkez noktası bulunamadı');
-      return center;
-    }));
-    viewport.dataset.sectionCenterline='srv-tb';
+    if(config.terrain.section.meshCenterlineUrl){
+      const mesh=await read(url(config.terrain.section.meshCenterlineUrl));
+      if(mesh.projection!==source.projection||
+        Math.abs(mesh.frame.longitude-source.frame.longitude)>1e-9||
+        Math.abs(mesh.frame.latitude-source.frame.latitude)>1e-9||
+        Math.abs(mesh.frame.elevation_m-source.frame.elevation_m)>1e-6)throw Error('Hacim merkez hattı jeoreferansı uyuşmuyor');
+      const ids=new Map(data.stations.map(s=>[s.point,s.id]));
+      const edges=new Map();
+      for(const edge of mesh.edges){
+        if(edge.points.length<2||edge.points.some(p=>p.length!==3||!p.every(Number.isFinite)))throw Error('Geçersiz hacim merkez noktası');
+        const line=edge.points.map(([x,y,z])=>[x,y,z+caveOffset]);
+        // Use the sampled mesh centres in route order. For missing interior
+        // slices, interpolate between adjacent measured mesh centres.
+        for(let i=0;i<line.length;i++)if(edge.method[i]!=='mesh'){
+          let lo=i-1,hi=i+1;
+          while(lo>=0&&edge.method[lo]!=='mesh')lo--;
+          while(hi<line.length&&edge.method[hi]!=='mesh')hi++;
+          if(lo>=0&&hi<line.length)line[i]=line[lo].map((v,j)=>v+(line[hi][j]-v)*(i-lo)/(hi-lo));
+        }
+        edges.set(edge.from+'|'+edge.to,line);
+        edges.set(edge.to+'|'+edge.from,[...line].reverse());
+      }
+      for(const [a,b] of data.edges)if(!edges.has(data.stations[a].id+'|'+data.stations[b].id))throw Error('Hacim merkez hattı bağlantısı eksik');
+      terrain.setSectionCenterline(path=>{
+        const line=[];
+        for(let i=1;i<path.length;i++){
+          const section=edges.get(ids.get(path[i-1])+'|'+ids.get(path[i]));
+          if(!section)throw Error('Kesit için hacim merkez hattı bulunamadı');
+          line.push(...section);
+        }
+        return line;
+      });
+      viewport.dataset.sectionCenterline='srv-mesh-sections';
+      viewport.dataset.sectionCenterlineSamples=String(mesh.stats.samples);
+    }else{
+      terrain.setSectionCenterline(path=>path.map(p=>{
+        const center=points.get(p);
+        if(!center)throw Error('Kesit için SRV merkez noktası bulunamadı');
+        return center;
+      }));
+      viewport.dataset.sectionCenterline='srv-tb';
+    }
     viewport.dataset.sectionCenterlineStations=String(points.size);
   }
   viewport.dataset.anisotropy=terrain.anisotropy;viewport.dataset.gpuMaxAnisotropy=terrain.maxAnisotropy;
