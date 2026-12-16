@@ -118,7 +118,9 @@
       "bottomMargin": 40,
       "clearance": 7,
       "smoothing": 8,
-      "step": 1
+      "step": 1,
+      "followVolumeCenterline": true,
+      "centerlineSpacing": 2
     }
   },
   "surfaceSelector": true,
