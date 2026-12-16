@@ -122,7 +122,8 @@
       "followVolumeCenterline": false,
       "localFollow": false,
       "maxClearance": 0,
-      "centerlineUrl": "centerline-srv.json"
+      "centerlineUrl": "centerline-srv.json",
+      "meshCenterlineUrl": "centerline-mesh-sections.json"
     }
   },
   "surfaceSelector": true,
