@@ -1,9 +1,9 @@
 import * as T from 'three';
 import {read, geographicFrame, adaptSurvey, loadVolume, format} from './data.js?v=3fd54c7';
 import {branchRoutes,branchControls,fitView} from './branches.js?v=3fd54c7';
-import {sectionAzimuth,volumeCenterline} from './section.js?v=derme-section-7';
+import {sectionAzimuth,volumeCenterline} from './section.js?v=derme-srv-8';
 import {buildScene} from './scene.js?v=3fd54c7';
-import {elevationModel, createTerrain} from './terrain.js?v=derme-section-7';
+import {elevationModel, createTerrain} from './terrain.js?v=derme-srv-8';
 import {layerControls} from './layers.js';
 import {createTrail} from './trail.js';
 import {profileOverlay} from './profile.js';
@@ -66,6 +66,30 @@ async function main(){
   const viewer=buildScene(viewport,config,data,invalidate);
   const controls=layerControls(get,invalidate,config);
   const terrain=createTerrain({scene:viewer.scene,renderer:viewer.renderer,model:elevation,frame,config:config.terrain,imagery:config.imagery,datum,base:manifestUrl,invalidate,report});
+  // Source-derived centreline is in the original survey AEQD frame.
+  // Apply exactly the same display-only vertical shift as the cave mesh.
+  if(config.terrain.section?.centerlineUrl){
+    const source=await read(url(config.terrain.section.centerlineUrl));
+    if(source.projection!=='WGS84 azimuthal equidistant'||
+      Math.abs(source.frame.longitude-config.frame.longitude)>1e-9||
+      Math.abs(source.frame.latitude-config.frame.latitude)>1e-9||
+      Math.abs(source.frame.elevation_m-datum)>1e-6)throw Error('SRV merkez hattı jeoreferansı uyuşmuyor');
+    const points=new Map();
+    for(const station of data.stations){
+      const row=source.centers[station.id];
+      if(!row||row.center.length!==3||!row.center.every(Number.isFinite))throw Error('SRV merkez noktası eksik: '+station.id);
+      const error=Math.hypot(row.station[0]-station.point[0],row.station[1]-station.point[1],row.station[2]+caveOffset-station.point[2]);
+      if(error>.002)throw Error('SRV istasyonu modelle uyuşmuyor: '+station.id);
+      points.set(station.point,[row.center[0],row.center[1],row.center[2]+caveOffset]);
+    }
+    terrain.setSectionCenterline(path=>path.map(p=>{
+      const center=points.get(p);
+      if(!center)throw Error('Kesit için SRV merkez noktası bulunamadı');
+      return center;
+    }));
+    viewport.dataset.sectionCenterline='srv-tb';
+    viewport.dataset.sectionCenterlineStations=String(points.size);
+  }
   viewport.dataset.anisotropy=terrain.anisotropy;viewport.dataset.gpuMaxAnisotropy=terrain.maxAnisotropy;
   const profile=profileOverlay(viewport,datum,data,elevation,viewer.world,config.profileSignedGap);
   const profileStatus=document.createElement('div');profileStatus.id='profile-status';profileStatus.hidden=true;document.body.append(profileStatus);
@@ -143,7 +167,7 @@ async function main(){
   if(config.camp)read(url(config.camp)).then(collection=>addGeo(collection,'camp')).catch(e=>report(`Kamp noktası açılamadı · ${e.message}`));
   if(config.survey.mesh)loadVolume(config.survey,url).then(([vertices,indices])=>{
     if(caveOffset)for(let i=2;i<vertices.length;i+=3)vertices[i]+=caveOffset;
-    if(config.terrain.section?.followVolumeCenterline&&data.edges){
+    if(!config.terrain.section?.centerlineUrl&&config.terrain.section?.followVolumeCenterline&&data.edges){
       terrain.setSectionCenterline(volumeCenterline(vertices,data.stations,data.edges,config.terrain.section.centerlineSpacing??2));
       viewport.dataset.sectionCenterline='mesh';
     }
