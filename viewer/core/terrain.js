@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {profileBounds} from './profile.js';
-import {createSection} from './section.js?v=derme-section-4';
+import {createSection} from './section.js?v=derme-centerline-5';
 import {read, mercator, unmercator} from './data.js';
 import {imageryCache, filterImagery} from './imagery.js';
 
@@ -284,6 +284,7 @@ export function createTerrain({scene, renderer, model, frame, config, imagery, d
     return tile.z;
   }
   return {provider:image.provider, enabled:image.enabled, maxAnisotropy, anisotropy,
+    setSectionCenterline(resolve){section?.setCenterline(resolve);},
     update(camera,width,height,state,mode,lines) {
       frameNumber++;
       for(const item of tiles.values()) if(item.mesh) item.mesh.visible=false;
