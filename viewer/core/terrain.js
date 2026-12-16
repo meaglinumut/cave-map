@@ -301,11 +301,11 @@ export function createTerrain({scene, renderer, model, frame, config, imagery, d
       orthoCache?.begin();
       if(draw){
         matrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse); frustum.setFromProjectionMatrix(matrix);
-        const highest=baseZoom?Math.min(baseZoom+4,Math.max(image.provider?.maxZoom??baseZoom,overlay?.maxZoom??0)):Math.max(19,Math.min(22,overlay?.maxZoom??19)), dpr=renderer.getPixelRatio();
+        const highest=baseZoom?Math.min(imagery.maxTileZoom??baseZoom+4,Math.max(image.provider?.maxZoom??baseZoom,overlay?.maxZoom??0)):Math.max(19,Math.min(22,overlay?.maxZoom??19)), dpr=renderer.getPixelRatio();
         function visit(tile) {
           const pixels=visible(tile,camera,width*dpr,height*dpr,clipBand);
           if(pixels===undefined) return;
-          const key=tileKey(tile),threshold=baseZoom?(split.has(key)?265:340):256;
+          const key=tileKey(tile),threshold=baseZoom?(split.has(key)?(imagery.mergePixels??265):(imagery.splitPixels??340)):256;
           let refine=pixels>threshold&&tile.z<highest&&selected.length<(compact?90:140);
           if(baseZoom){
             if(state.satellite&&!state.relief&&(!insideOriginal(tile)||orthoCache)){
