@@ -1,0 +1,189 @@
+{
+  "title": "Derme 2025 Ekspediyonu",
+  "subtitle": "Derme · 2020 ve 2025 ölçümleri",
+  "survey": {
+    "url": "survey.json",
+    "mesh": "model.bin",
+    "meshVertices": 176162,
+    "entranceId": "d2:0",
+    "entranceLabel": "Derme-2",
+    "entranceElevation": 1617,
+    "bottomId": "y:50",
+    "destinationId": "y:50",
+    "destinationLabel": "Dip",
+    "modelLabel": "Derme-2 LRUD hacim modeli",
+    "sections": [
+      {
+        "name": "Dip · y:50",
+        "end": "y:50"
+      },
+      {
+        "name": "y:4a9",
+        "end": "y:4a9"
+      },
+      {
+        "name": "y:4a6a1",
+        "end": "y:4a6a1"
+      },
+      {
+        "name": "y:4a6b3",
+        "end": "y:4a6b3"
+      },
+      {
+        "name": "y:49a",
+        "end": "y:49a"
+      }
+    ],
+    "branches": [
+      {
+        "name": "Ana kol · Giriş–Dip",
+        "color": "#143f5b",
+        "azimuth": 270,
+        "path": [
+          "d2:0",
+          "y:50"
+        ]
+      },
+      {
+        "name": "y:4 yan kolu",
+        "color": "#a34009",
+        "azimuth": 270,
+        "path": [
+          "y:4",
+          "y:4a9"
+        ]
+      },
+      {
+        "name": "y:4a6a1",
+        "color": "#7952ab",
+        "azimuth": 180,
+        "path": [
+          "y:4a6",
+          "y:4a6a1"
+        ]
+      },
+      {
+        "name": "y:4a6b3",
+        "color": "#007249",
+        "azimuth": 270,
+        "path": [
+          "y:4a6",
+          "y:4a6b3"
+        ]
+      },
+      {
+        "name": "y:49a",
+        "color": "#8e3541",
+        "azimuth": 180,
+        "path": [
+          "y:49",
+          "y:49a"
+        ]
+      }
+    ],
+    "minor": [],
+    "minorColor": "#7952ab"
+  },
+  "frame": {
+    "longitude": 31.34913333333333,
+    "latitude": 37.19796944444444,
+    "projection": "aeqd-wgs84",
+    "vertical": "Yüklenen Derme.tif · WGS84 · 1 yay saniyesi. 25 m yerel grid. Düşey datum bilinmiyor. Giriş ölçümü 1617 m; DEM 1604,75 m. Kotlar değiştirilmedi."
+  },
+  "terrain": {
+    "extent": [
+      -7400,
+      -6325,
+      5875,
+      7775
+    ],
+    "localGrid": {
+      "cols": 531,
+      "rows": 564,
+      "west": -7400,
+      "north": 7775,
+      "width": 13275,
+      "height": 14100
+    },
+    "gridUrl": "terrain.i16",
+    "gridNoData": -32768,
+    "credit": "Derme.tif · kullanıcı tarafından sağlanan DEM",
+    "reliefMin": 472,
+    "reliefRange": 1814,
+    "profileBuffer": 120,
+    "section": {
+      "resolution": 1024,
+      "material": "limestone",
+      "bottomMargin": 40
+    }
+  },
+  "surfaceSelector": true,
+  "imagery": {
+    "provider": "esri",
+    "providers": {
+      "esri": {
+        "url": "https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}?blankTile=false",
+        "minZoom": 8,
+        "maxZoom": 18,
+        "attribution": "Esri, Maxar, Earthstar Geographics ve GIS User Community",
+        "creditUrl": "https://www.esri.com/en-us/legal/terms/data-attributions"
+      }
+    },
+    "local": null,
+    "baseZoom": 13
+  },
+  "navigation": {
+    "trailMinMs": 1100,
+    "trailMaxMs": 4500,
+    "trailMsPerMetre": 5,
+    "orthographic": true,
+    "minScale": 0.045,
+    "maxScale": 55,
+    "orbitX": 0.401,
+    "orbitY": 0.344,
+    "pan": 1,
+    "wheel": 0.0016,
+    "doubleClick": 1.7,
+    "followSpan": 115
+  },
+  "views": {
+    "area": {
+      "target": [
+        -680,
+        1100,
+        130
+      ],
+      "width": 5100,
+      "height": 4700,
+      "azimuth": 180,
+      "elevation": 54
+    },
+    "cave": {
+      "azimuth": 270,
+      "elevation": 24
+    },
+    "branch": {
+      "azimuth": 270,
+      "elevation": 24
+    },
+    "top": {
+      "azimuth": 180,
+      "elevation": 89.99
+    },
+    "section": {
+      "elevation": 12
+    },
+    "profile": {
+      "azimuth": 270,
+      "label": "G → K",
+      "name": "Tüm mağara"
+    }
+  },
+  "caves": "caves.geojson",
+  "camp": "camp.geojson",
+  "independentEntrance": true,
+  "focusEntrance": true,
+  "preserveSubtitle": true,
+  "caveLayerLabel": "Çevredeki mağara ağızları",
+  "hideEmptyPlaces": true
+}
