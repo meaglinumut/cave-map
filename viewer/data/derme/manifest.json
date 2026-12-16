@@ -119,10 +119,10 @@
       "clearance": 0,
       "smoothing": 0,
       "step": 1,
-      "followVolumeCenterline": true,
-      "centerlineSpacing": 2,
+      "followVolumeCenterline": false,
       "localFollow": false,
-      "maxClearance": 0
+      "maxClearance": 0,
+      "centerlineUrl": "centerline-srv.json"
     }
   },
   "surfaceSelector": true,
