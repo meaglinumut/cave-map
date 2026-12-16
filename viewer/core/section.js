@@ -8,6 +8,64 @@ export function sectionAzimuth(path){
   return (Math.atan2(a[1]-b[1],b[0]-a[0])*180/Math.PI+360)%360;
 }
 
+export function volumeCenterline(vertices,stations,edges,spacing=2){
+  // Assign mesh vertices to their nearest 3D survey leg. For each short
+  // longitudinal bin, estimate the passage centre from opposing walls.
+  const byPoint=new Map(stations.map((s,i)=>[s.point,i]));
+  const byEdge=new Map();
+  const legs=edges.map(([a,b])=>{
+    const p=stations[a].point,q=stations[b].point;
+    const d=q.map((v,i)=>v-p[i]),len=Math.hypot(...d);
+    const n=Math.max(1,Math.ceil(len/spacing));
+    const bins=Array.from({length:n},()=>({lo:[Infinity,Infinity,Infinity],hi:[-Infinity,-Infinity,-Infinity],count:0}));
+    const leg={a,b,p,q,d,len,n,bins};
+    byEdge.set(a+":"+b,{leg,reverse:false});byEdge.set(b+":"+a,{leg,reverse:true});
+    return leg;
+  });
+  for(let i=0;i<vertices.length;i+=3){
+    const x=vertices[i],y=vertices[i+1],z=vertices[i+2];
+    let best=null,dist=Infinity,tBest=0;
+    for(const leg of legs){
+      if(leg.len<1e-8)continue;
+      const {p,d,len}=leg;
+      const dx=x-p[0],dy=y-p[1],dz=z-p[2];
+      const t=Math.max(0,Math.min(1,(dx*d[0]+dy*d[1]+dz*d[2])/(len*len)));
+      const dd=(dx-t*d[0])**2+(dy-t*d[1])**2+(dz-t*d[2])**2;
+      if(dd<dist){dist=dd;best=leg;tBest=t;}
+    }
+    if(!best)continue;
+    const {p,d,bins,n}=best,bin=bins[Math.min(n-1,Math.floor(tBest*n))];
+    const off=[x-p[0]-tBest*d[0],y-p[1]-tBest*d[1],z-p[2]-tBest*d[2]];
+    for(let j=0;j<3;j++){bin.lo[j]=Math.min(bin.lo[j],off[j]);bin.hi[j]=Math.max(bin.hi[j],off[j]);}
+    bin.count++;
+  }
+  for(const leg of legs){
+    const offsets=leg.bins.map(b=>b.count>=4?b.lo.map((v,j)=>(v+b.hi[j])/2):null);
+    for(let i=0;i<offsets.length;i++)if(!offsets[i]){
+      let a=i-1,b=i+1;
+      while(a>=0&&!offsets[a])a--;
+      while(b<offsets.length&&!offsets[b])b++;
+      const l=offsets[a],r=offsets[b];
+      offsets[i]=l&&r?l.map((v,j)=>v+(r[j]-v)*(i-a)/(b-a)):l??r??[0,0,0];
+    }
+    const at=(t,offset)=>leg.p.map((v,j)=>v+t*leg.d[j]+offset[j]);
+    leg.centres=[at(0,offsets[0]),...offsets.map((o,i)=>at((i+.5)/leg.n,o)),at(1,offsets.at(-1))];
+  }
+  return path=>{
+    const result=[];
+    for(let i=1;i<path.length;i++){
+      const entry=byEdge.get(byPoint.get(path[i-1])+":"+byPoint.get(path[i]));
+      const line=entry?(entry.reverse?[...entry.leg.centres].reverse():entry.leg.centres):[path[i-1],path[i]];
+      if(result.length){const prev=result.pop();result.push(prev.map((v,j)=>(v+line[0][j])/2));}
+      else result.push(line[0]);
+      result.push(...line.slice(1));
+    }
+    if(result.length<2)return path;
+    // One local pass suppresses bin noise, without changing route topology.
+    return result.map((p,i)=>i===0||i===result.length-1?p:p.map((v,j)=>.25*result[i-1][j]+.5*v+.25*result[i+1][j]));
+  };
+}
+
 function clearanceEnvelope(uv, clearance=7, smoothing=8, step=1){
   const lo=Math.min(...uv.map(p=>p[0])), hi=Math.max(...uv.map(p=>p[0]));
   const n=Math.max(1,Math.ceil((hi-lo)/step)),dx=(hi-lo)/n||step;
@@ -38,7 +96,7 @@ function clearanceEnvelope(uv, clearance=7, smoothing=8, step=1){
 export function sectionFrame(path,options={}){
   const [x,y]=path[0],az=sectionAzimuth(path)*Math.PI/180;
   const c=Math.cos(az),s=Math.sin(az);
-  const uv=path.map(([a,b])=>[(a-x)*c-(b-y)*s,(a-x)*s+(b-y)*c]);
+  const uv=(options.centerPath??path).map(([a,b])=>[(a-x)*c-(b-y)*s,(a-x)*s+(b-y)*c]);
   const u=uv.map(p=>p[0]),v=uv.map(p=>p[1]);
   const cutUV=options.clearance>0?clearanceEnvelope(uv,options.clearance,options.smoothing??8,options.step??1):uv;
   const left=Math.min(...u)-10,right=Math.max(...u)+10;
@@ -58,10 +116,10 @@ export function createSection(group,model,datum,{resolution,material:style,botto
   const material=limestone?limestoneMaterial():new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide});
   const wall=new T.Mesh(new T.BufferGeometry(),material);
   wall.visible=false;group.add(wall);
-  let source,mask;
+  let source,mask,resolveCenterline;
   function build(path){
     source=path;
-    const frame=sectionFrame(path,{clearance,smoothing,step}),{left,right,back,front,c,s,uv,cutPath}=frame;
+    const frame=sectionFrame(path,{clearance,smoothing,step,centerPath:resolveCenterline?.(path)}),{left,right,back,front,c,s,uv,cutPath}=frame;
     matrix.copy(frame.matrix);
     if(limestone)material.uniforms.axis.value.set(c,s);
     // Extend both ends to opposite edges. Clamped texture edges continue
@@ -112,6 +170,7 @@ export function createSection(group,model,datum,{resolution,material:style,botto
     wall.geometry.setIndex(indices);
   }
   return {matrix,get mask(){return mask;},
+    setCenterline(resolve){resolveCenterline=resolve;source=null;},
     update(active,path,opacity){
       wall.visible=active;
       if(!active)return;
