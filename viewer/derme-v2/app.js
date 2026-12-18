@@ -7,11 +7,32 @@ const manifestUrl=new URL('../data/derme/manifest.json?v=9',location.href);
 const url=path=>new URL(path,manifestUrl);
 let viewer;
 function message(text,error=false){status.textContent=text;status.hidden=false;status.classList.toggle('error',error);}
-function fail(error){console.error(error);message('Derme V2 açılamadı: '+error.message,true);}
+function fail(error){
+  console.error(error);
+  const text=error?.message||String(error);
+  message(/WebGL/i.test(text)?'WebGL başlatılamadı. Bu cihazda Cesium 3B çalışmıyor. V1 bağlantısını ya da WebGL destekli bir tarayıcıyı kullanın.':'Derme V2 açılamadı: '+text,true);
+  document.querySelectorAll('header button:not(#info),.surface button,.camera-tools button,#trail button,#trail input,footer button,#layers input,#layers select').forEach(el=>el.disabled=true);
+}
+$('info').onclick=()=>$('help').showModal();
+function webglOptions(){
+  // Cesium defaults to WebGL2 even on devices that expose its constructor
+  // but cannot create a context. Probe the actual available context first.
+  for(const kind of ['webgl2','webgl']){
+    const canvas=document.createElement('canvas');
+    let context=null;
+    try{context=canvas.getContext(kind,{failIfMajorPerformanceCaveat:false});}catch{}
+    if(context){
+      context.getExtension('WEBGL_lose_context')?.loseContext();
+      return {requestWebgl1:kind==='webgl',webgl:{failIfMajorPerformanceCaveat:false}};
+    }
+  }
+  throw Error('WebGL context unavailable');
+}
 function number(n,d=1){return Number.isFinite(n)?format(n,d):'–';}
 
 async function main(){
   if(!C)throw Error('CesiumJS yüklenemedi.');
+  const contextOptions=webglOptions();
   const cfg=await read(manifestUrl);
   const [raw,dem,mesh,nearby,camp]=await Promise.all([
     read(url(cfg.survey.url)),read(url(cfg.terrain.gridUrl),'arrayBuffer'),
@@ -73,7 +94,7 @@ async function main(){
   const rootError=Math.max(g.width,g.height)/(2*(size-1));
   provider.getLevelMaximumGeometricError=level=>level>=6?0:rootError/2**level;
   viewer=new C.Viewer('map',{
-    terrainProvider:provider,baseLayer:false,baseLayerPicker:false,animation:false,timeline:false,
+    terrainProvider:provider,contextOptions,showRenderLoopErrors:false,baseLayer:false,baseLayerPicker:false,animation:false,timeline:false,
     geocoder:false,homeButton:false,sceneModePicker:false,navigationHelpButton:false,
     fullscreenButton:false,selectionIndicator:false,infoBox:false,skyBox:false,
     skyAtmosphere:false,requestRenderMode:true,maximumRenderTimeChange:Infinity
