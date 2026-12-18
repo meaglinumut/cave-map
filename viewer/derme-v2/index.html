@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Derme 3D V2 · BÜMAK</title>
+<link rel="stylesheet" href="https://cesium.com/downloads/cesiumjs/releases/1.125/Build/Cesium/Widgets/widgets.css">
+<link rel="stylesheet" href="./style.css">
+<script>window.CESIUM_BASE_URL="https://cesium.com/downloads/cesiumjs/releases/1.125/Build/Cesium/";</script>
+<script src="https://cesium.com/downloads/cesiumjs/releases/1.125/Build/Cesium/Cesium.js"></script>
+</head>
+<body>
+<header>
+  <div class="heading"><a class="back" href="../../index.html" aria-label="Harita arşivine dön">←</a><div><h1>Derme 3D V2</h1><small>Derme 2025 Ekspediyonu · BÜMAK</small></div></div>
+  <div class="header-actions"><a href="../derme/">V1</a><button id="toggle-layers" aria-expanded="false" aria-controls="layers">Katmanlar</button><button id="info" aria-label="Bilgi">ⓘ</button></div>
+</header>
+<main id="map" aria-label="Derme bölgesi ve yer altı mağara modeli"></main>
+<aside id="layers" hidden>
+  <h2>Katmanlar</h2>
+  <label><input id="terrain" type="checkbox" checked> Arazi</label>
+  <label><input id="xray" type="checkbox" checked> X-ray</label>
+  <label for="opacity" class="range-label">Arazi opaklığı <output id="opacity-value">45%</output></label>
+  <input id="opacity" type="range" min="0" max="100" value="45">
+  <hr>
+  <label><input id="volume" type="checkbox" checked> LRUD hacmi</label>
+  <label><input id="line" type="checkbox" checked> Ölçüm hattı</label>
+  <label><input id="stations" type="checkbox" checked> İstasyonlar</label>
+  <label><input id="places" type="checkbox" checked> Çevredeki mağaralar</label>
+  <label><input id="camp" type="checkbox" checked> Kamp</label>
+  <hr>
+  <label for="branch">Ölçüm kolu</label>
+  <select id="branch"></select>
+  <div class="legend"><i class="inlet-dot"></i> Derme-2 <i class="cave-dot"></i> Mağara <i class="camp-dot"></i> Kamp</div>
+  <small class="datum" id="datum"></small>
+</aside>
+<div class="surface" role="group" aria-label="Yüzey görünümü"><button id="satellite" aria-pressed="true">Uydu</button><button id="relief" aria-pressed="false">Rölyef</button></div>
+<div class="camera-tools"><button id="north" title="Kuzeye dön" aria-label="Kuzeye dön">K ↑</button><button id="plus" aria-label="Yaklaş">+</button><button id="minus" aria-label="Uzaklaş">−</button><button id="reset" title="Görünümü sıfırla" aria-label="Görünümü sıfırla">↺</button><button id="fullscreen" aria-label="Tam ekran">⛶</button></div>
+<div id="loading" role="status">Derme DEM ve mağara modeli yükleniyor…</div>
+<aside id="station-card" hidden aria-live="polite"><button id="close-station" aria-label="İstasyon bilgisini kapat">×</button><h2 id="station-name"></h2><dl id="station-details"></dl></aside>
+<section id="profile" hidden aria-label="Ölçüm hattı ve yüzey kotu">
+  <div class="profile-head"><strong>Boyuna profil</strong><span>Mesafe · Kot (m)</span><button id="close-profile" aria-label="Profili kapat">×</button></div>
+  <canvas id="profile-canvas" aria-label="Yüzey ve ölçüm kotu profili"></canvas>
+  <small id="profile-note">Yeşil: DEM · Mavi: ölçüm hattı</small>
+</section>
+<section id="trail" aria-label="Ölçüm hattı navigasyonu">
+  <button id="entrance">Giriş</button><input id="progress" type="range" min="0" max="1" step="0.1" value="0" aria-label="Ölçüm hattı mesafesi"><button id="bottom">Dip</button><output id="trail-value"></output>
+</section>
+<footer><nav aria-label="Kamera görünümü"><button data-view="area" aria-pressed="true">Bölge</button><button data-view="cave" aria-pressed="false">Derme-2</button><button data-view="top" aria-pressed="false">Üstten</button><button data-view="underground" aria-pressed="false">Yer altı</button><button id="profile-toggle" aria-pressed="false">Profil</button></nav><span>Derme.tif · Esri World Imagery · CesiumJS</span></footer>
+<dialog id="help"><form method="dialog"><button aria-label="Kapat">×</button></form><h2>Derme 3D V2</h2><p>CesiumJS pilotu. Aynı Derme-2 SRV/LRUD üçgen modeli, 25 m DEM ve 2020–2025 ölçüm verileri kullanılır. Yüzey şeffaflığı ile mağaranın gerçek konumunu inceleyin.</p><p>Giriş kotu V1'deki yöntemle DEM'e görsel olarak hizalanır. Düşey datum belirsizdir; örtü kalınlığı bu hizalamaya göre hesaplanan düşey farktır.</p><p>Sol sürükleme: kamera hareketi. Orta tuş veya Ctrl + sürükleme: eğim. Tekerlek: yakınlaşma. Yer altı modu ölçüm hattına yerleşir; duvar çarpışma kontrolü yoktur. Profil, seçili güzergâh üzerindeki mesafeye karşı gerçek DEM ve istasyon kotlarını gösterir. LRUD hacmi yaklaşık geometridir.</p><p>Bu pilot yerel DEM sınırıyla sınırlıdır; V1'in özel hacim-merkezli kesiti V2'ye taşınmamıştır.</p></dialog>
+<script type="module" src="./app.js?v=1"></script>
+</body>
+</html>
